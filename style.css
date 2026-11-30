@@ -140,3 +140,20 @@ label{display:block;color:var(--mut);font-size:13px;margin:10px 0 6px}
 .mc small{display:block;color:var(--mut);font-size:11px;font-weight:700}
 .mc.live{background:#e6f4ea;border-color:#188038aa}.mc.blk{background:#fce8e6;border-color:#d93025aa}
 @media(max-width:700px){.mtree{flex-direction:column;align-items:stretch}.mroot{width:auto;margin-bottom:14px}.mroot:after{display:none}.core{width:150px;height:150px}.mbs{margin-inline-start:0;border:0;gap:8px}.mb{padding-inline-start:0}.mb:before{display:none}.mn{font-size:13px}.mk{margin-inline-start:14px}}
+
+/* لعبة الشركة */
+.gm{display:grid;grid-template-columns:1fr 320px;gap:14px;align-items:start}
+.gm-stage{position:relative;height:min(68vh,640px);min-height:380px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#e8f0fe;touch-action:none}
+.gm-stage canvas{width:100%;height:100%;display:block}
+.gm-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#e8f0fe;color:#1a73e8;font-weight:700;text-align:center;padding:20px}
+.gm-joy{position:absolute;bottom:16px;left:16px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.55);border:2px solid rgba(26,115,232,.45);display:none;align-items:center;justify-content:center;touch-action:none}
+.gm-joy i{width:46px;height:46px;border-radius:50%;background:#1a73e8;opacity:.85;display:block}
+@media(pointer:coarse){.gm-joy{display:flex}}
+.gm-panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;max-height:min(68vh,640px);overflow:auto}
+.gm-panel h3{margin:0 0 6px;font-size:17px}.gm-panel p{margin:6px 0;color:#3c4043;font-size:14px;line-height:1.7}
+.gm-panel dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:10px 0;font-size:14px}.gm-panel dt{color:#5f6368}.gm-panel dd{margin:0;font-weight:600}
+.gm-panel ul{margin:4px 0;padding-inline-start:20px;font-size:14px}
+.gm-note{color:#5f6368;font-size:13px;border-top:1px solid var(--line);padding-top:8px}
+.gm-hint{color:#3c4043;line-height:1.8}
+.gm-cap{color:#5f6368;font-size:13px;margin-top:10px}
+@media(max-width:900px){.gm{grid-template-columns:1fr}.gm-panel{max-height:none}.gm-stage{height:56vh}}
