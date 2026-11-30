@@ -419,6 +419,15 @@ function build(T,R,cv,root,ctx,FX){
   h+='<div class="gm-note">المهمة بتتقفل لما حالتها تتغير في مركز القيادة، مش من اللعبة.</div>';qPanel.innerHTML=h;
   qPanel.onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const x=Q[+b.dataset.q];pinned=x.who;showInfo(x.who,x);const px=OX(x.who),pz=OZ(x.who);walking=new T.Vector3(px,0,pz+(pz>3?-3:3))}})();
  // === الاجتماع اليومي (من التقارير الفعلية، الحركة والحوار تمثيل) ===
+ // === النمو: مستويات من إنجازات حقيقية + بوابة الفلوس ===
+ const MS=[['مكتب شغال','تقارير الوكلاء متسجلة',npcs.filter(n=>n.has).length>0],['خطوط شغالة','١٠ خطوط شغالة أو أكتر',cnt.live>=10],['أول أوردر','فيه أوردر مسجل',byKind('order').length>0],['أول دخل فعلي','دخل مسجل أكبر من صفر',goal.earned>0],['١٠٠ ألف جنيه','دخل فعلي ١٠٠ ألف',goal.earned>=1e5],['الهدف','المليون وصل',goal.earned>=goal.target]];
+ let lvl=0;while(lvl<MS.length&&MS[lvl][2])lvl++;
+ const bG=mk('button','gm-btn gr','🏆 النمو (مستوى '+AR(lvl)+'/'+AR(MS.length)+')'),gPanel=mk('div','gm-q gm-gp','');
+ gPanel.innerHTML='<div class="qp">مستوى الشركة '+AR(lvl)+' من '+AR(MS.length)+'</div><div class="gm-note">المستوى بيتفتح بإنجاز مسجل في البيانات بس. مفيش نمو من اللعب.</div>'+MS.map((m,i)=>'<div class="qb">'+(m[2]?'✔ ':'🔒 ')+'<b>'+E(m[0])+'</b><br><small>'+E(m[1])+'</small></div>').join('')+'<div class="gm-note">بوابة الفلوس: عملة ذهب تنزل في برج الهدف لكل ١٠٠٠ جنيه دخل فعلي مسجل. دخل مسجل دلوقتي: '+money(goal.earned)+(goal.earned>0?'':' يعني مفيش عملات لسه.')+'</div>';
+ bG.onclick=()=>{gPanel.style.display=gPanel.style.display==='block'?'none':'block'};
+ (function(){const n=Math.min(60,Math.floor((goal.earned||0)/1000));if(!n)return;const gm=new T.MeshStandardMaterial({color:0xf9ab00,emissive:0xf9ab00,emissiveIntensity:.6,metalness:.8,roughness:.3});const coins=[];
+  for(let i=0;i<n;i++){const c=new T.Mesh(new T.CylinderGeometry(.35,.35,.08,16),gm);c.rotation.x=Math.PI/2;tw.add(c);coins.push([c,i])}
+  animated.push(t=>{coins.forEach(([c,i])=>{const p=((t*.35+i/n)%1);c.position.set(Math.cos(i*2.4)*1.6*(1-p),tH*1.5*(1-p)+.4,Math.sin(i*2.4)*1.6*(1-p));c.rotation.z=t*3+i})})})();
  const bM=mk('button','gm-btn m','🗓 الاجتماع'),mPanel=mk('div','gm-q gm-m','');let meetT=[];
  function meeting(){meetT.forEach(clearTimeout);meetT=[];const ox=OX(oGrp),oz=OZ(oGrp),N=npcs.length,R=5.2;
   npcs.forEach((n,i)=>{const an=Math.PI*(.18+.64*(i/Math.max(1,N-1)));const pt={x:ox+R*Math.cos(an),z:oz-R*Math.sin(an)*.8};
