@@ -385,12 +385,15 @@ function build(T,R,cv,root,ctx,FX){
   if(i.note)h+='<p class="gm-note">'+E(i.note)+'</p>';
   panel.innerHTML=h;shown=g}
 
- const apprBtns=d=>{const p=d.payload||{};const ops=(p.options&&p.options.length)?p.options:null;return '<div class="gm-ap" data-k="'+E(d.key)+'">'+(ops?ops.map(o=>'<button class="ok" data-ga="choose" data-v="'+E(o)+'">'+E(o)+'</button>').join(''):'<button class="ok" data-ga="approve">موافق</button>')+'<button class="no" data-ga="reject">رفض</button></div>'};
+ const sentSet=()=>{try{return JSON.parse(localStorage.getItem('gm-sent')||'{}')}catch(e){return {}}};
+ const sentInfo=k=>{const c=(state.cmds||[]).find(c=>c.ref===k&&(c.kind==='approval'||c.kind==='reject'));if(c)return {t:c.created_at,k:c.kind};const s=sentSet()[k];return s?{t:s.t,k:s.k}:null};
+ const hhmm=t=>{try{return new Date(t).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+ const apprBtns=d=>{const si=sentInfo(d.key);if(si)return '<div class="gm-ap gm-sent">✔ '+(si.k==='reject'?'الرفض':'الموافقة')+' اتبعت للفريق '+E(hhmm(si.t))+'. مستنية التنفيذ، مفيش داعي تدوس تاني. (قرار بس، مش إذن دفع أو نشر.)</div>';const p=d.payload||{};const ops=(p.options&&p.options.length)?p.options:null;return '<div class="gm-ap" data-k="'+E(d.key)+'">'+(ops?ops.map(o=>'<button class="ok" data-ga="choose" data-v="'+E(o)+'">'+E(o)+'</button>').join(''):'<button class="ok" data-ga="approve">موافق</button>')+'<button class="no" data-ga="reject">رفض</button></div>'};
  panel.addEventListener('click',async e=>{const b=e.target.closest('[data-ga]');if(!b)return;const box=b.closest('.gm-ap'),k=box.dataset.k,a=b.dataset.ga,v=b.dataset.v;
   if(a==='cancel'){showInfo(shown);return}
   if(a!=='go'){const it=(state.items||[]).find(i=>i.key===k)||{};box.dataset.pa=a;box.dataset.pv=v||'';box.innerHTML='<div class="gm-cf">'+(a==='reject'?'هترفض: ':'هتوافق على: ')+E(it.title||k)+(v?' ('+E(v)+')':'')+'<br><small>الموافقة هنا على القرار بس. أي دفع أو نشر لايف بيتأكد معاك في الشات قبل التنفيذ.</small></div><button class="ok" data-ga="go">تأكيد</button><button data-ga="cancel">إلغاء</button>';return}
-  const pa=box.dataset.pa,pv=box.dataset.pv;box.innerHTML='جاري الإرسال…';
-  const ok=await ctx.send(pa==='reject'?'reject':'approval',k,pa==='choose'?'اختار: '+pv+' (من اللعبة)':'(من اللعبة)');box.innerHTML=ok?'✔ اتبعت للفريق. هيتنفذ خلال دقايق.':'ماوصلش، جرب من تبويب القرارات.'});
+  const pa=box.dataset.pa,pv=box.dataset.pv;if(box.dataset.busy)return;box.dataset.busy=1;if(sentInfo(k)){box.innerHTML='اتبعت قبل كده.';return}box.innerHTML='جاري الإرسال…';
+  const ok=await ctx.send(pa==='reject'?'reject':'approval',k,pa==='choose'?'اختار: '+pv+' (من اللعبة)':'(من اللعبة)');if(ok){const s=sentSet();s[k]={t:new Date().toISOString(),k:pa==='reject'?'reject':'approval'};localStorage.setItem('gm-sent',JSON.stringify(s))}const el=document.querySelector('.gm-ap[data-k="'+k+'"]')||box;el.className='gm-ap gm-sent';el.innerHTML=ok?'✔ اتبعت للفريق دلوقتي. مستنية التنفيذ، مفيش داعي تدوس تاني. (قرار بس، مش إذن دفع أو نشر.)':'ماوصلش، جرب من تبويب القرارات.'});
  showInfo(null);
  // === المهام (من بيانات حقيقية) ===
  const Q=[];const pushQ=(who,kind,t,det,link,ico,dk)=>{if(who)Q.push({who,kind,t,det,link,ico,dk})};
@@ -411,7 +414,7 @@ function build(T,R,cv,root,ctx,FX){
  (function(){const grp={};Q.forEach((x,i)=>{(grp[x.kind.startsWith('الجاي')?'الجاي عند الوكلاء':x.kind]=grp[x.kind.startsWith('الجاي')?'الجاي عند الوكلاء':x.kind]||[]).push(i)});
   let h='<div class="qp">مهام الفريق: خلصت '+AR(doneUs)+' من '+AR(totUs)+'</div>';
   if(!Q.length)h+='<div class="gm-hint">مفيش مهام مفتوحة في البيانات دلوقتي.</div>';
-  Object.keys(grp).forEach(k=>{h+='<h4>'+E(k)+' ('+AR(grp[k].length)+')</h4>';grp[k].forEach(i=>{const x=Q[i];h+='<button class="qi" data-q="'+i+'">'+x.ico+' '+E(x.t.length>70?x.t.slice(0,69)+'…':x.t)+(x.kind.startsWith('الجاي')?'<small>'+E(x.kind)+'</small>':'')+'</button>'})});
+  Object.keys(grp).forEach(k=>{h+='<h4>'+E(k)+' ('+AR(grp[k].length)+')</h4>';grp[k].forEach(i=>{const x=Q[i];h+='<button class="qi" data-q="'+i+'">'+(x.dk&&sentInfo(x.dk.key)?'✔ اتبعت · ':x.ico+' ')+E(x.t.length>70?x.t.slice(0,69)+'…':x.t)+(x.kind.startsWith('الجاي')?'<small>'+E(x.kind)+'</small>':'')+'</button>'})});
   h+='<div class="gm-note">المهمة بتتقفل لما حالتها تتغير في مركز القيادة، مش من اللعبة.</div>';qPanel.innerHTML=h;
   qPanel.onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const x=Q[+b.dataset.q];pinned=x.who;showInfo(x.who,x);const px=OX(x.who),pz=OZ(x.who);walking=new T.Vector3(px,0,pz+(pz>3?-3:3))}})();
  // === الاجتماع اليومي (من التقارير الفعلية، الحركة والحوار تمثيل) ===
