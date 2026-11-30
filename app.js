@@ -288,7 +288,55 @@ function bindEsc(){
  document.querySelectorAll('[data-esc]').forEach(c=>c.onchange=()=>{const k=c.dataset.esc,n=+c.dataset.n;let a;try{a=JSON.parse(localStorage.getItem('esc:'+k)||'[]')}catch(e){a=[]}a=a.filter(x=>x!==n);if(c.checked)a.push(n);localStorage.setItem('esc:'+k,JSON.stringify(a));render()});
 }
 function render(){if(VC&&route()!=='talk')voiceStop(true);const r=VIEWS[route()]?route():'today';const y=window.scrollY;$('#app').innerHTML=shell(VIEWS[r](),TITLES[r]);bind();bindEsc();window.scrollTo(0,y);if(r==='game')loadGame()}
-function loadGame(){window.OPSCTX={send,state,TEAM,MGR,byKind,meta,ST,E,AR,money,mmcls,load};let PXM=false;try{PXM=localStorage.getItem('ops-mode')==='pixel'}catch(e){}if(PXM){const gp=()=>window.OPSPIXEL.mount();if(window.OPSPIXEL)gp();else{const x=document.createElement('script');x.src='pixel.js?v=3';x.onload=gp;x.onerror=()=>{const l=document.querySelector('.gm-load');if(l)l.textContent='ملف لعبة البيكسل مش بيتحمل'};document.head.appendChild(x)}return}const go=()=>window.OPSGAME.mount();if(window.OPSGAME)go();else{const x=document.createElement('script');x.src='game.js?v=13';x.onload=go;x.onerror=()=>{const l=document.querySelector('.gm-load');if(l)l.textContent='ملف اللعبة مش بيتحمل'};document.head.appendChild(x)}}
+
+// ===== كلّم وكيل من داخل اللعبة (3D وبيكسل): نفس آلية كلّمني (صف في ops_commands + تحويل صوت لنص بـGemini) =====
+const TK={rec:null};
+async function talkInsert(row){const {error}=await sb.from('ops_commands').insert(row);if(error)return {ok:false,msg:error.message};try{await load()}catch(e){}return {ok:true}}
+async function talkRecStart(cb){
+ try{
+  cb('بطلب التوكن...');
+  const {data:ss}=await sb.auth.getSession();
+  const r=await fetch(SB_URL+'/functions/v1/gemini-token',{method:'POST',headers:{Authorization:'Bearer '+ss.session.access_token,apikey:SB_KEY,'Content-Type':'application/json'},body:'{}'});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.token){cb('ماقدرتش أبدأ: '+(j.error||r.status));return null}
+  cb('بطلب الميكروفون...');
+  const mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+  const ac=new (window.AudioContext||window.webkitAudioContext)({sampleRate:16000});
+  const ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token='+encodeURIComponent(j.token));
+  const c={buf:'',pr:null,closed:false};
+  const close=()=>{c.closed=true;try{c.pr&&c.pr.disconnect()}catch(e){}try{mic.getTracks().forEach(t=>t.stop())}catch(e){}try{ac.close()}catch(e){}try{ws.close()}catch(e){}};
+  ws.onopen=()=>{ws.send(JSON.stringify({setup:{model:'models/'+j.model,generationConfig:{responseModalities:['AUDIO']},systemInstruction:{parts:[{text:'انت ناسخ صوتي بس، ذكاء اصطناعي. متردش على أي كلام وفضّل ساكت تمامًا.'}]},inputAudioTranscription:{}}}))};
+  ws.onmessage=async ev=>{let m;try{m=JSON.parse(ev.data instanceof Blob?await ev.data.text():ev.data)}catch(e){return}
+   if(m.setupComplete){const src=ac.createMediaStreamSource(mic);const pr=ac.createScriptProcessor(4096,1,1);pr.onaudioprocess=e=>{if(ws.readyState!==1||c.stopping)return;const f=e.inputBuffer.getChannelData(0),b=new Int16Array(f.length);for(let i=0;i<f.length;i++){b[i]=Math.max(-1,Math.min(1,f[i]))*32767}let s='',u=new Uint8Array(b.buffer);for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);ws.send(JSON.stringify({realtimeInput:{audio:{data:btoa(s),mimeType:'audio/pcm;rate=16000'}}}))};src.connect(pr);pr.connect(ac.destination);c.pr=pr;cb('بيسجّل. اتكلم، ولما تخلص دوس "وقّف وابعت".')}
+   const sc=m.serverContent;if(sc&&sc.inputTranscription)c.buf+=sc.inputTranscription.text};
+  ws.onerror=()=>cb('حصل خطأ في الاتصال');
+  c.finish=async()=>{c.stopping=true;try{ws.send(JSON.stringify({realtimeInput:{audioStreamEnd:true}}))}catch(e){}await new Promise(r=>setTimeout(r,3000));const t=c.buf.trim();close();return t};
+  c.cancel=close;
+  return c;
+ }catch(e){cb('ماقدرتش أبدأ: '+(e.name==='NotAllowedError'?'الميكروفون اتمنع':e.message));return null}}
+window.OPSTALK={mount(el,defKey){
+ const ag=[['nada',MGR.n+' (المديرة)']].concat(TEAM.map(a=>[a.k,a.n+': '+a.r]));
+ const nm=k=>(ag.find(x=>x[0]===k)||[k,k])[1].split(':')[0].replace(' (المديرة)','');
+ const replies=(((state.meta.voice_replies||{}).value||{}).items||[]).filter(i=>i.text&&(!i.at||Date.now()-new Date(i.at).getTime()<864e5)).slice(-3).reverse();
+ el.innerHTML='<h3 style="margin:0 0 4px">💬 كلّم وكيل</h3><small>اكتب رسالة أو سجّل فويس نوت لأي وكيل. الرسالة بتتسجل في مركز القيادة وبتوصل للمدير الرئيسي اللي بيوصّلها للوكيل، والرد مش فوري (غالبًا من دقيقة لعدة دقايق). الفويس بيتحوّل لنص بواسطة Gemini (ذكاء اصطناعي) والصوت بيروح لجوجل علشان يتحوّل لنص. أي أمر فلوس أو نشر أو إرسال باسمك لازم موافقتك الصريحة في الشات.</small>'+
+ '<div style="margin:8px 0"><select class="tk-a" style="font:600 13px Cairo,sans-serif;padding:4px 8px;border-radius:6px;width:100%">'+ag.map(x=>'<option value="'+E(x[0])+'"'+(x[0]===defKey?' selected':'')+'>'+E(x[1])+'</option>').join('')+'</select></div>'+
+ '<textarea class="tk-t" rows="3" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box;font:600 13px Cairo,sans-serif;padding:6px 8px;border-radius:6px;border:1px solid #bbb"></textarea>'+
+ '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0"><button class="tk-s" style="background:#1a73e8;color:#fff;border:0;border-radius:6px;padding:5px 14px;font:700 13px Cairo,sans-serif;cursor:pointer">إرسال ✉</button><button class="tk-r" style="background:#d93025;color:#fff;border:0;border-radius:6px;padding:5px 14px;font:700 13px Cairo,sans-serif;cursor:pointer">🎙 سجّل فويس نوت</button><button class="tk-x" style="display:none;background:#188038;color:#fff;border:0;border-radius:6px;padding:5px 14px;font:700 13px Cairo,sans-serif;cursor:pointer">⏹ وقّف وابعت</button></div>'+
+ '<div class="tk-st" style="font-weight:700;font-size:13px;min-height:20px"></div>'+
+ (replies.length?'<div style="margin-top:6px"><b>آخر ردود المدير:</b>'+replies.map(i=>'<div style="background:#f1f3f4;border-radius:6px;padding:4px 8px;margin:3px 0;font-size:12.5px">'+E(String(i.text).slice(0,400))+'</div>').join('')+'</div>':'');
+ const q=c=>el.querySelector(c),st=t=>{q('.tk-st').textContent=t},sel=q('.tk-a'),ta=q('.tk-t'),bs=q('.tk-s'),br=q('.tk-r'),bx=q('.tk-x');
+ ['keydown','keyup'].forEach(ev=>ta.addEventListener(ev,e=>e.stopPropagation()));
+ const tm=()=>new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+ bs.onclick=async()=>{const t=ta.value.trim();if(!t){st('اكتب الرسالة الأول');return}bs.disabled=true;st('جاري الإرسال...');const k=sel.value;
+  const r=await talkInsert({kind:'message',ref:'agent:'+k,body:t,line:'الفريق'});bs.disabled=false;
+  if(r.ok){ta.value='';st('✔ اتبعت لـ'+nm(k)+' عن طريق المدير '+tm()+'. الرد مش فوري.')}else st('⚠ ماوصلش: '+r.msg)};
+ br.onclick=async()=>{br.disabled=true;const k=sel.value;const c=await talkRecStart(st);if(!c){br.disabled=false;return}TK.rec=c;br.style.display='none';bx.style.display='';sel.disabled=true;
+  bx.onclick=async()=>{bx.disabled=true;st('بيخلّص النص...');const t=await c.finish();TK.rec=null;bx.style.display='none';br.style.display='';br.disabled=false;bx.disabled=false;sel.disabled=false;
+   if(t.length<2){st('مسمعتش كلام واضح. جرب تاني.');return}
+   const r=await talkInsert({kind:'message',ref:'voice',body:'[موجّه إلى '+nm(k)+' (agent:'+k+')] '+t,line:'رسالة صوتية (نص مُلتقط) إلى '+nm(k)});
+   if(r.ok){st('✔ الفويس نوت اتبعتت للمدير '+tm()+' (موجّهة لـ'+nm(k)+'). النص اللي اتلقط: «'+t.slice(0,200)+'». الرد مش فوري.')}else st('⚠ ماوصلش: '+r.msg)}}
+}};
+function loadGame(){window.OPSCTX={send,state,TEAM,MGR,byKind,meta,ST,E,AR,money,mmcls,load};let PXM=false;try{PXM=localStorage.getItem('ops-mode')==='pixel'}catch(e){}if(PXM){const gp=()=>window.OPSPIXEL.mount();if(window.OPSPIXEL)gp();else{const x=document.createElement('script');x.src='pixel.js?v=4';x.onload=gp;x.onerror=()=>{const l=document.querySelector('.gm-load');if(l)l.textContent='ملف لعبة البيكسل مش بيتحمل'};document.head.appendChild(x)}return}const go=()=>window.OPSGAME.mount();if(window.OPSGAME)go();else{const x=document.createElement('script');x.src='game.js?v=14';x.onload=go;x.onerror=()=>{const l=document.querySelector('.gm-load');if(l)l.textContent='ملف اللعبة مش بيتحمل'};document.head.appendChild(x)}}
 let timer;
 async function start(){await load();render();clearInterval(timer);timer=setInterval(async()=>{if(route()==='talk'||route()==='game'||VC||$('#modal').hidden===false||(document.activeElement&&['TEXTAREA','INPUT','SELECT'].includes(document.activeElement.tagName)))return;await load();render()},20000)}
 window.addEventListener('hashchange',()=>{window.scrollTo(0,0);if(state.session)render()});
