@@ -206,7 +206,7 @@ function build(T,R,cv,root,ctx,FX){
  reg(oGrp,()=>({t:'بهجت: صاحب الشركة والمدير',s:'إنت اللي بتدير الشركة من هنا.',rows:[['الفلوس اللي دخلت فعلا',money(goal.earned)],['الهدف',money(goal.target)],['النسبة',pctTxt]].concat(goal.deadline?[['الميعاد',E(goal.deadline)]]:[]),note:goal.note||''}),3.6,0,0.4,[1.9,1.1]);
  // === ندى (وكيل) ===
  const nR=robot(0x1967d2,{big:true,acc:'bow'});nR.position.set(-7.6,0,-1);
- const nD=desk(-9.5,-1,0,0x1967d2,screenTex('ندى','مديرة الفريق · ذكاء اصطناعي','بتوزع المهام وبتتابع تقارير الوكلاء التسعة.','', '#1967d2','#34a853'));
+ const nD=desk(-9.5,-1,0,0x1967d2,screenTex('ندى','مديرة الفريق · ذكاء اصطناعي','بتوزع المهام وبتتابع تقارير الوكلاء العشرة.','', '#1967d2','#34a853'));
  const nG=new T.Group();nG.add(nD);nG.add(nR);const nl=label('ندى','منسّقة الفريق · ذكاء اصطناعي','#1967d2',3.4);nl.position.set(-9,3.5,-1);nG.add(nl);
  nR.userData.beacon.color.setHex(COL.live);nR.userData.bglow.material.color.setHex(COL.live);
  reg(nG,()=>({t:'ندى: مديرة الفريق (وكيل ذكاء اصطناعي)',s:E(MGR.d),rows:[['الدور',E(MGR.r)]],note:'ندى وكيل ذكاء اصطناعي مش إنسان، بتوزع المهام وبتتابع تقارير الوكلاء.'}),3.2,-9,-1,[1.6,.9]);
@@ -214,6 +214,7 @@ function build(T,R,cv,root,ctx,FX){
  // === الوكلاء (ذكاء اصطناعي) ===
  const PERS={
   karim:{acc:'bow',spd:1,w:{work:6,board:2,coffee:1,chat:2,wander:1},line:'أهلا يا بهجت. جاهز.',trait:'منظّم وحاسم'},
+  salwa:{acc:'phones',spd:1.1,w:{work:5,board:2,coffee:1,chat:3,wander:1},line:'أهلا يا بهجت. أنا سلوى، جديدة في الفريق.',trait:'هادية ومرتبة، لسه بتتعلم الشغل'},
   salma:{acc:'phones',spd:1.25,w:{work:4,board:1,coffee:2,chat:4,wander:2},line:'أهلا يا بهجت!',trait:'نشيطة وبتحب تتكلم'},
   yousef:{acc:'glasses',spd:.85,w:{work:7,board:1,coffee:1,chat:1,wander:0},line:'أهلا. أنا مركّز.',trait:'هادي وبيركّز'},
   nour:{acc:'cap',spd:1.4,w:{work:4,board:2,coffee:1,chat:2,wander:3},line:'أهلا يا بهجت!',trait:'سريعة ومتحمسة'},
