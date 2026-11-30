@@ -396,8 +396,14 @@ function build(T,R,cv,root,ctx,FX){
  const Q=[];const pushQ=(who,kind,t,det,link,ico,dk)=>{if(who)Q.push({who,kind,t,det,link,ico,dk})};
  byKind('decision').filter(d=>d.status==='open').forEach(d=>pushQ(oGrp,'قرار مستنيك',d.title,d.body,'#approvals','✔',d));
  byKind('task_him').filter(x=>x.status!=='done').forEach(x=>pushQ(nG,'مهمة عليك',x.title,x.body,'#today','📌'));
- lines.filter(l=>mmcls(l.status)==='blk').forEach(l=>{const p=l.payload||{};pushQ(podG[l.key],'خط واقف',l.title,p.blocker||l.body,'#lines','⛔')});
+ lines.filter(l=>mmcls(l.status)==='blk').forEach(l=>{const p=l.payload||{};pushQ(podG[l.key],'أزمة: خط واقف',l.title,(p.blocker?'السبب: '+p.blocker:(l.body||''))+(p.next?' | الخطوة الجاية: '+p.next:''),'#lines','⛔')});
  TEAM.forEach(a=>{const nx=(AG[a.k]||{}).next;if(nx&&nx.length)pushQ(agentGrps[a.k],'الجاي عند '+a.n,nx[0],'','#board','➜')});
+ // === مكتب الأزمات: كابل أحمر نابض من كل خط واقف لمكتب بهجت ===
+ (function(){const ox=OX(oGrp),oz=OZ(oGrp);lines.filter(l=>mmcls(l.status)==='blk').forEach((l,k)=>{const g=podG[l.key];if(!g)return;const x=g.position.x,z=g.position.z;
+  const dx=ox-x,dz=oz-z,len=Math.hypot(dx,dz);const m=new T.MeshStandardMaterial({color:0xd93025,emissive:0xd93025,emissiveIntensity:1.4,transparent:true,opacity:.85});
+  const cab=new T.Mesh(new T.BoxGeometry(len,.07,.22),m);cab.position.set((x+ox)/2,.05,(z+oz)/2);cab.rotation.y=-Math.atan2(dz,dx);SC.add(cab);
+  const bm=new T.MeshStandardMaterial({color:0xd93025,emissive:0xd93025,emissiveIntensity:2});const bc=new T.Mesh(new T.ConeGeometry(.35,.7,12),bm);bc.position.set(x,4.3,z);bc.rotation.x=Math.PI;g.parent?SC.add(bc):0;bc.position.set(x,4.3,z);
+  animated.push(t=>{const p=.5+.5*Math.sin(t*4+k);m.emissiveIntensity=.6+1.6*p;m.opacity=.55+.4*p;bm.emissiveIntensity=.8+2*p;bc.position.y=4.3+Math.sin(t*3+k)*.2;bc.rotation.y=t*2})})})();
  const mkTex=n=>{const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');g.fillStyle='#f9ab00';g.strokeStyle='#fff';g.lineWidth=6;g.beginPath();g.arc(48,48,38,0,7);g.fill();g.stroke();g.fillStyle='#fff';g.font='900 56px Cairo,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n>1?AR(n):'!',48,52);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
  const markers=[];[...new Set(Q.map(x=>x.who))].forEach(w=>{const n=Q.filter(x=>x.who===w).length;const sp=new T.Sprite(new T.SpriteMaterial({map:mkTex(n),transparent:true,depthTest:false,fog:false}));sp.scale.set(.9,.9,1);sp.renderOrder=11;sp.position.set(OX(w),5,OZ(w));SC.add(sp);markers.push(sp)});
  const qPanel=mk('div','gm-q','');
