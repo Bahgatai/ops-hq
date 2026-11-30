@@ -426,6 +426,8 @@ function build(T,R,cv,root,ctx,FX){
  const bG=mk('button','gm-btn gr','🏆 النمو (مستوى '+AR(lvl)+'/'+AR(MS.length)+')'),gPanel=mk('div','gm-q gm-gp','');
  gPanel.innerHTML='<div class="qp">مستوى الشركة '+AR(lvl)+' من '+AR(MS.length)+'</div><div class="gm-note">المستوى بيتفتح بإنجاز مسجل في البيانات بس. مفيش نمو من اللعب.</div>'+MS.map((m,i)=>'<div class="qb">'+(m[2]?'✔ ':'🔒 ')+'<b>'+E(m[0])+'</b><br><small>'+E(m[1])+'</small></div>').join('')+'<div class="gm-note">بوابة الفلوس: عملة ذهب تنزل في برج الهدف لكل ١٠٠٠ جنيه دخل فعلي مسجل. دخل مسجل دلوقتي: '+money(goal.earned)+(goal.earned>0?'':' يعني مفيش عملات لسه.')+'</div>';
  bG.onclick=()=>{gPanel.style.display=gPanel.style.display==='block'?'none':'block'};
+ const bT=mk('button','gm-btn tk','💬 كلّم وكيل'),tPanel=mk('div','gm-q gm-tp','');bT.style.cssText='top:48px;left:150px;background:#188038';
+ bT.onclick=()=>{if(tPanel.style.display==='block'){tPanel.style.display='none';return}[qPanel,mPanel,gPanel].forEach(p=>{if(p)p.style.display='none'});if(window.OPSTALK)window.OPSTALK.mount(tPanel,null);tPanel.style.display='block'};
  (function(){const n=Math.min(60,Math.floor((goal.earned||0)/1000));if(!n)return;const gm=new T.MeshStandardMaterial({color:0xf9ab00,emissive:0xf9ab00,emissiveIntensity:.6,metalness:.8,roughness:.3});const coins=[];
   for(let i=0;i<n;i++){const c=new T.Mesh(new T.CylinderGeometry(.35,.35,.08,16),gm);c.rotation.x=Math.PI/2;tw.add(c);coins.push([c,i])}
   animated.push(t=>{coins.forEach(([c,i])=>{const p=((t*.35+i/n)%1);c.position.set(Math.cos(i*2.4)*1.6*(1-p),tH*1.5*(1-p)+.4,Math.sin(i*2.4)*1.6*(1-p));c.rotation.z=t*3+i})})})();
