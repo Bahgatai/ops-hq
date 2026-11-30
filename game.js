@@ -110,7 +110,7 @@ function build(T,R,cv,root,ctx){
  const lines=byKind('line');
  const LN=lines.length;
  lines.forEach((l,i)=>{
-  const x=(i-(LN-1)/2)*Math.min(4.2,40/Math.max(LN,1)),z=9;
+  const PER=9,row=Math.floor(i/PER),inRow=Math.min(PER,LN-row*PER),x=((i%PER)-(inRow-1)/2)*5.2,z=9+row*4.6;
   const cl=mmcls(l.status),col=COL[cl]||COL.none;
   const g=new T.Group();g.position.set(x,0,z);
   const base=box(3,.25,3,0xffffff,0,.12,0,g);
@@ -153,7 +153,7 @@ function build(T,R,cv,root,ctx){
   const r=cv.getBoundingClientRect();mp.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(mp,CAM);
   const hit=ray.intersectObjects(objs,true).find(h=>h.object.userData.obj);
   if(hit){pinned=hit.object.userData.obj;showInfo(pinned);const px=OX(pinned),pz=OZ(pinned);walking=new T.Vector3(px,0,pz+(pz>3?-2.6:2.2));return}
-  const fh=ray.intersectObject(fl)[0];if(fh){walking=new T.Vector3(Math.max(-24,Math.min(24,fh.point.x)),0,Math.max(-15,Math.min(15,fh.point.z)));pinned=null}});
+  const fh=ray.intersectObject(fl)[0];if(fh){walking=new T.Vector3(Math.max(-24,Math.min(24,fh.point.x)),0,Math.max(-15,Math.min(21,fh.point.z)));pinned=null}});
  // لوحة معلومات
  const panel=root.querySelector('.gm-panel');let shown=null;
  function showInfo(g){
@@ -177,7 +177,7 @@ function build(T,R,cv,root,ctx){
   let dx=(keys['arrowright']||keys['d']?1:0)-(keys['arrowleft']||keys['a']?1:0)+joy.x;
   let dz=(keys['arrowdown']||keys['s']?1:0)-(keys['arrowup']||keys['w']?1:0)+joy.y;
   if(Math.abs(dx)+Math.abs(dz)>.05){walking=null;const l=Math.hypot(dx,dz)||1;dx/=Math.max(1,l);dz/=Math.max(1,l);
-   me.position.x=Math.max(-25,Math.min(25,me.position.x+dx*6*dt));me.position.z=Math.max(-15.5,Math.min(15.5,me.position.z+dz*6*dt));me.rotation.y=Math.atan2(dx,dz)}
+   me.position.x=Math.max(-25,Math.min(25,me.position.x+dx*6*dt));me.position.z=Math.max(-15.5,Math.min(21.5,me.position.z+dz*6*dt));me.rotation.y=Math.atan2(dx,dz)}
   else if(walking){const v=walking.clone().sub(me.position);v.y=0;const l=v.length();if(l<.15)walking=null;else{v.normalize();me.position.addScaledVector(v,Math.min(l,6*dt));me.rotation.y=Math.atan2(v.x,v.z)}}
   me.position.y=(Math.abs(dx)+Math.abs(dz)>.05||walking)?Math.abs(Math.sin(t*10))*.08:0;
   animated.forEach(f=>f(t));
