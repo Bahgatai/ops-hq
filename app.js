@@ -15,7 +15,7 @@ TEAM_SVG.nada="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"
 const ALL=[MGR].concat(TEAM);
 const TABS=[
  ['today','النهارده','☀'],['approvals','موافقات','✔'],['board','مين بيعمل إيه','⇄'],['lines','خطوط الشغل','☰'],
- ['trade','التجارة','▣'],['orders','الأوردرات','📦'],['money','الفلوس','◎'],['commands','أوامر','⌘'],['escape','خطة الهروب','🛡'],['team','الفريق','👥'],['talk','كلّمني','🎙']];
+ ['trade','التجارة','▣'],['orders','الأوردرات','📦'],['money','الفلوس','◎'],['commands','أوامر','⌘'],['escape','خطة الهروب','🛡'],['team','الفريق','👥'],['game','لعبة الشركة','🎮'],['talk','كلّمني','🎙']];
 const ST={run:'شغال',wait:'مستني',block:'واقف',pause:'متوقف',done:'خلص',open:'مستني قرارك',approved:'اتوافق',rejected:'اترفض',help:'محتاج مساعدة',listed:'اتحط للمراجعة',waiting_price:'مستني سعرك',sent:'اتبعت',seen:'اتشاف',pending:'مستني',draft:'مسودة'};
 const badge=s=>`<span class="badge b-${E(s)}">${E(ST[s]||s||'-')}</span>`;
 const est=p=>p&&p.estimate?'<span class="est">تقديري</span>':'';
@@ -128,6 +128,7 @@ function viz(){
  const jobs=J.length?`<div class="vjobs">${J.map(x=>`<div class="vd"><div class="vb"><i class="a" style="height:${(+x.applied||0)/mx*100}%"></i><i class="r" style="height:${(+x.replies||0)/mx*100}%"></i></div><div class="vn">${AR(+x.applied||0)} / ${AR(+x.replies||0)}</div><div class="note">${E(String(x.d||'').slice(5))}</div></div>`).join('')}</div><div class="note"><span class="dot a"></span> تقديمات <span class="dot r"></span> ردود</div>`:'<div class="empty">لسه مفيش أرقام تقديم وردود مسجلة بالتواريخ. هتظهر هنا أول ما الفريق يسجلها.</div>';
  return mindmap()+`<div class="sec">التقديم على وظايف والردود</div><div class="card">${jobs}</div>`}
 const VIEWS={
+ game(){return `<div class="gm" id="gm"><div class="gm-stage"><canvas></canvas><div class="gm-load">بحمّل الشركة ثلاثية الأبعاد…</div><div class="gm-joy"><i></i></div></div><div class="gm-panel"></div></div><p class="gm-cap">الشركة بالشكل ده ثلاثي الأبعاد: كل مكتب وكل خط شغل وكل رقم جاي من بيانات مركز القيادة الفعلية. ندى والوكلاء التسعة ذكاء اصطناعي. الأرقام المقدرة بتتكتب "تقديري".</p>`},
  talk(){return `<div class="card"><h3>🎙 كلّمني بالصوت</h3><p>كلامك بيتحوّل لنص بواسطة <b>Gemini (ذكاء اصطناعي)</b> ويتبعت للمدير (الوكيل الرئيسي). <b>الرد جاي من المدير، مش من Gemini</b>، وGemini بس بيقراه بصوت. <b>فيه تأخير:</b> الرد غالبًا بياخد من دقيقة لعدة دقايق، والصفحة هتنطقه أول ما يوصل (سيبها مفتوحة). الصوت بيروح لجوجل علشان يتحوّل لنص. الصفحة محادثة بس: أي أمر حساس (فلوس، نشر، إرسال باسمك) لازم موافقة منك صريحة ومش بيتنفذ من الصوت.</p>
  <div class="btns"><button class="btn gold" id="mic">ابدأ المحادثة 🎙</button><button class="btn" id="micx" style="display:none">وقّف</button></div><div class="note" id="mst">جاهز. الزرار بيطلب إذن الميكروفون.</div><div class="sec">النص</div><div class="card" id="mlog" style="min-height:120px;white-space:pre-wrap"></div></div>`},
  team(){const T=(state.meta.team||{}).value||null;const ag=T&&T.agents||{};const upd=T&&T.updated;
@@ -282,9 +283,10 @@ function bind(){
 function bindEsc(){
  document.querySelectorAll('[data-esc]').forEach(c=>c.onchange=()=>{const k=c.dataset.esc,n=+c.dataset.n;let a;try{a=JSON.parse(localStorage.getItem('esc:'+k)||'[]')}catch(e){a=[]}a=a.filter(x=>x!==n);if(c.checked)a.push(n);localStorage.setItem('esc:'+k,JSON.stringify(a));render()});
 }
-function render(){if(VC&&route()!=='talk')voiceStop(true);const r=VIEWS[route()]?route():'today';const y=window.scrollY;$('#app').innerHTML=shell(VIEWS[r](),TITLES[r]);bind();bindEsc();window.scrollTo(0,y)}
+function render(){if(VC&&route()!=='talk')voiceStop(true);const r=VIEWS[route()]?route():'today';const y=window.scrollY;$('#app').innerHTML=shell(VIEWS[r](),TITLES[r]);bind();bindEsc();window.scrollTo(0,y);if(r==='game')loadGame()}
+function loadGame(){window.OPSCTX={state,TEAM,MGR,byKind,meta,ST,E,AR,money,mmcls};const go=()=>window.OPSGAME.mount();if(window.OPSGAME)go();else{const x=document.createElement('script');x.src='game.js?v=1';x.onload=go;x.onerror=()=>{const l=document.querySelector('.gm-load');if(l)l.textContent='ملف اللعبة مش بيتحمل'};document.head.appendChild(x)}}
 let timer;
-async function start(){await load();render();clearInterval(timer);timer=setInterval(async()=>{if(route()==='talk'||VC||$('#modal').hidden===false||(document.activeElement&&['TEXTAREA','INPUT','SELECT'].includes(document.activeElement.tagName)))return;await load();render()},20000)}
+async function start(){await load();render();clearInterval(timer);timer=setInterval(async()=>{if(route()==='talk'||route()==='game'||VC||$('#modal').hidden===false||(document.activeElement&&['TEXTAREA','INPUT','SELECT'].includes(document.activeElement.tagName)))return;await load();render()},20000)}
 window.addEventListener('hashchange',()=>{window.scrollTo(0,0);if(state.session)render()});
 stars();
 (async()=>{const {data}=await sb.auth.getSession();
