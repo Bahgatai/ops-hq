@@ -400,6 +400,7 @@ function build(T,R,cv,root,ctx,FX){
  byKind('decision').filter(d=>d.status==='open').forEach(d=>pushQ(oGrp,'قرار مستنيك',d.title,d.body,'#approvals','✔',d));
  byKind('task_him').filter(x=>x.status!=='done').forEach(x=>pushQ(nG,'مهمة عليك',x.title,x.body,'#today','📌'));
  lines.filter(l=>mmcls(l.status)==='blk').forEach(l=>{const p=l.payload||{};pushQ(podG[l.key],'أزمة: خط واقف',l.title,(p.blocker?'السبب: '+p.blocker:(l.body||''))+(p.next?' | الخطوة الجاية: '+p.next:''),'#lines','⛔')});
+ byKind('task_us').filter(x=>x.status!=='done').forEach(x=>pushQ(nG,'مهمة الفريق',x.title,x.body,'#board','🛠'));
  TEAM.forEach(a=>{const nx=(AG[a.k]||{}).next;if(nx&&nx.length)pushQ(agentGrps[a.k],'الجاي عند '+a.n,nx[0],'','#board','➜')});
  // === مكتب الأزمات: كابل أحمر نابض من كل خط واقف لمكتب بهجت ===
  (function(){const ox=OX(oGrp),oz=OZ(oGrp);lines.filter(l=>mmcls(l.status)==='blk').forEach((l,k)=>{const g=podG[l.key];if(!g)return;const x=g.position.x,z=g.position.z;
@@ -431,6 +432,7 @@ function build(T,R,cv,root,ctx,FX){
   const ready=()=>{npcs.forEach((n,i)=>{meetT.push(setTimeout(()=>{if(n.state!=='meet')return;n.say=5;n.talk=5;setBubble(n.bub,snip(n.A.now||'مفيش تقرير لسه.'),n.col)},i*5200))})};
   meetT.push(setTimeout(ready,9000))}
  bM.onclick=()=>{if(mPanel.style.display==='block'){mPanel.style.display='none';meetT.forEach(clearTimeout);npcs.forEach(n=>{if(n.state==='meet'){n.state='idle';n.t=1}})}else meeting()};
+ try{const dk=new Date().toISOString().slice(0,10),ch=new Date(Date.now()+2*36e5);if(ch.getUTCHours()>=9&&localStorage.getItem('gm-auto')!==dk){localStorage.setItem('gm-auto',dk);setTimeout(()=>{if(root.isConnected)meeting()},6000)}}catch(e){}
  bQ.textContent='📜 المهام ('+AR(Q.length)+')';bQ.onclick=()=>{qPanel.style.display=qPanel.style.display==='block'?'none':'block'};
  // === حركة الشخصيات ===
  function pickAct(n){const W=Object.assign({},n.P.w);if(!n.has){W.work*=.3;W.wander+=2}let tot=0;for(const k in W)tot+=W[k];let r=Math.random()*tot,ch='work';for(const k in W){if((r-=W[k])<=0){ch=k;break}}return ch}
