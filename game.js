@@ -420,7 +420,7 @@ function build(T,R,cv,root,ctx,FX){
   qPanel.onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const x=Q[+b.dataset.q];pinned=x.who;showInfo(x.who,x);const px=OX(x.who),pz=OZ(x.who);walking=new T.Vector3(px,0,pz+(pz>3?-3:3))}})();
  // === الاجتماع اليومي (من التقارير الفعلية، الحركة والحوار تمثيل) ===
  // === النمو: مستويات من إنجازات حقيقية + بوابة الفلوس ===
- const MS=[['مكتب شغال','تقارير الوكلاء متسجلة',npcs.filter(n=>n.has).length>0],['خطوط شغالة','١٠ خطوط شغالة أو أكتر',cnt.live>=10],['أول أوردر','فيه أوردر مسجل',byKind('order').length>0],['أول دخل فعلي','دخل مسجل أكبر من صفر',goal.earned>0],['١٠٠ ألف جنيه','دخل فعلي ١٠٠ ألف',goal.earned>=1e5],['الهدف','المليون وصل',goal.earned>=goal.target]];
+ const MS=[['مكتب شغال','تقارير الوكلاء متسجلة',npcs.filter(n=>n.has).length>0],['خطوط شغالة','١٠ خطوط شغالة أو أكتر',cnt.live>=10],['أول أوردر حقيقي','أوردر حالته خلص (عينة الدروب مش بتتحسب)',byKind('order').some(o=>o.status==='done')],['أول دخل فعلي','دخل مسجل أكبر من صفر',goal.earned>0],['١٠٠ ألف جنيه','دخل فعلي ١٠٠ ألف',goal.earned>=1e5],['الهدف','المليون وصل',goal.earned>=goal.target]];
  let lvl=0;while(lvl<MS.length&&MS[lvl][2])lvl++;
  const bG=mk('button','gm-btn gr','🏆 النمو (مستوى '+AR(lvl)+'/'+AR(MS.length)+')'),gPanel=mk('div','gm-q gm-gp','');
  gPanel.innerHTML='<div class="qp">مستوى الشركة '+AR(lvl)+' من '+AR(MS.length)+'</div><div class="gm-note">المستوى بيتفتح بإنجاز مسجل في البيانات بس. مفيش نمو من اللعب.</div>'+MS.map((m,i)=>'<div class="qb">'+(m[2]?'✔ ':'🔒 ')+'<b>'+E(m[0])+'</b><br><small>'+E(m[1])+'</small></div>').join('')+'<div class="gm-note">بوابة الفلوس: عملة ذهب تنزل في برج الهدف لكل ١٠٠٠ جنيه دخل فعلي مسجل. دخل مسجل دلوقتي: '+money(goal.earned)+(goal.earned>0?'':' يعني مفيش عملات لسه.')+'</div>';
