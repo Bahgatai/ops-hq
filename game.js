@@ -381,13 +381,20 @@ function build(T,R,cv,root,ctx,FX){
   if(i.rows&&i.rows.length)h+='<dl>'+i.rows.map(r=>'<dt>'+E(r[0])+'</dt><dd>'+r[1]+'</dd>').join('')+'</dl>';
   if(i.list)h+='<p><b>'+i.list[0]+'</b></p><ul>'+i.list[1].map(x=>'<li>'+E(x)+'</li>').join('')+'</ul>';
   const qs=q?[q]:Q.filter(x=>x.who===g).slice(0,4);
-  qs.forEach(x=>{h+='<div class="qb"><b>'+x.ico+' '+E(x.kind)+'</b><br>'+E(x.t)+(x.det?'<br><small>'+E(x.det)+'</small>':'')+'<br><a href="'+x.link+'">افتح في مركز القيادة</a></div>'});
+  qs.forEach(x=>{h+='<div class="qb"><b>'+x.ico+' '+E(x.kind)+'</b><br>'+E(x.t)+(x.det?'<br><small>'+E(x.det)+'</small>':'')+'<br><a href="'+x.link+'">افتح في مركز القيادة</a>'+(x.dk?apprBtns(x.dk):'')+'</div>'});
   if(i.note)h+='<p class="gm-note">'+E(i.note)+'</p>';
   panel.innerHTML=h;shown=g}
+
+ const apprBtns=d=>{const p=d.payload||{};const ops=(p.options&&p.options.length)?p.options:null;return '<div class="gm-ap" data-k="'+E(d.key)+'">'+(ops?ops.map(o=>'<button class="ok" data-ga="choose" data-v="'+E(o)+'">'+E(o)+'</button>').join(''):'<button class="ok" data-ga="approve">موافق</button>')+'<button class="no" data-ga="reject">رفض</button></div>'};
+ panel.addEventListener('click',async e=>{const b=e.target.closest('[data-ga]');if(!b)return;const box=b.closest('.gm-ap'),k=box.dataset.k,a=b.dataset.ga,v=b.dataset.v;
+  if(a==='cancel'){showInfo(shown);return}
+  if(a!=='go'){const it=(state.items||[]).find(i=>i.key===k)||{};box.dataset.pa=a;box.dataset.pv=v||'';box.innerHTML='<div class="gm-cf">'+(a==='reject'?'هترفض: ':'هتوافق على: ')+E(it.title||k)+(v?' ('+E(v)+')':'')+'<br><small>الموافقة هنا على القرار بس. أي دفع أو نشر لايف بيتأكد معاك في الشات قبل التنفيذ.</small></div><button class="ok" data-ga="go">تأكيد</button><button data-ga="cancel">إلغاء</button>';return}
+  const pa=box.dataset.pa,pv=box.dataset.pv;box.innerHTML='جاري الإرسال…';
+  const ok=await ctx.send(pa==='reject'?'reject':'approval',k,pa==='choose'?'اختار: '+pv+' (من اللعبة)':'(من اللعبة)');box.innerHTML=ok?'✔ اتبعت للفريق. هيتنفذ خلال دقايق.':'ماوصلش، جرب من تبويب القرارات.'});
  showInfo(null);
  // === المهام (من بيانات حقيقية) ===
- const Q=[];const pushQ=(who,kind,t,det,link,ico)=>{if(who)Q.push({who,kind,t,det,link,ico})};
- byKind('decision').filter(d=>d.status==='open').forEach(d=>pushQ(oGrp,'قرار مستنيك',d.title,d.body,'#approvals','✔'));
+ const Q=[];const pushQ=(who,kind,t,det,link,ico,dk)=>{if(who)Q.push({who,kind,t,det,link,ico,dk})};
+ byKind('decision').filter(d=>d.status==='open').forEach(d=>pushQ(oGrp,'قرار مستنيك',d.title,d.body,'#approvals','✔',d));
  byKind('task_him').filter(x=>x.status!=='done').forEach(x=>pushQ(nG,'مهمة عليك',x.title,x.body,'#today','📌'));
  lines.filter(l=>mmcls(l.status)==='blk').forEach(l=>{const p=l.payload||{};pushQ(podG[l.key],'خط واقف',l.title,p.blocker||l.body,'#lines','⛔')});
  TEAM.forEach(a=>{const nx=(AG[a.k]||{}).next;if(nx&&nx.length)pushQ(agentGrps[a.k],'الجاي عند '+a.n,nx[0],'','#board','➜')});
