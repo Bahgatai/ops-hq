@@ -397,7 +397,7 @@ function build(T,R,cv,root,ctx,FX){
  showInfo(null);
  // === المهام (من بيانات حقيقية) ===
  const Q=[];const pushQ=(who,kind,t,det,link,ico,dk)=>{if(who)Q.push({who,kind,t,det,link,ico,dk})};
- byKind('decision').filter(d=>d.status==='open').forEach(d=>pushQ(oGrp,'قرار مستنيك',d.title,d.body,'#approvals','✔',d));
+ byKind('decision').filter(d=>d.status==='open').forEach(d=>pushQ(oGrp,((d.payload||{}).what||'').startsWith('مقترح توظيف')?'مقترح توظيف من ندى':'قرار مستنيك',d.title,d.body,'#approvals','✔',d));
  byKind('task_him').filter(x=>x.status!=='done').forEach(x=>pushQ(nG,'مهمة عليك',x.title,x.body,'#today','📌'));
  lines.filter(l=>mmcls(l.status)==='blk').forEach(l=>{const p=l.payload||{};pushQ(podG[l.key],'أزمة: خط واقف',l.title,(p.blocker?'السبب: '+p.blocker:(l.body||''))+(p.next?' | الخطوة الجاية: '+p.next:''),'#lines','⛔')});
  byKind('task_us').filter(x=>x.status!=='done').forEach(x=>pushQ(nG,'مهمة الفريق',x.title,x.body,'#board','🛠'));
