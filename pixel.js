@@ -51,7 +51,7 @@ function mount(){
  const {TEAM,MGR,byKind,meta,ST,E,AR}=ctx;
  const st=()=>ctx.state;
  if(!document.getElementById('px-css')){const s=document.createElement('style');s.id='px-css';s.textContent=CSS;document.head.appendChild(s)}
- root.className='px';root.innerHTML='<div class="px-top"><b id="px-title"></b><button class="px-b" id="px-q">📋 المهام</button><button class="px-b g" id="px-gr">🏆 النمو</button><button class="px-b g" id="px-mt">🗓 الاجتماع اليومي</button><button class="px-b g" id="px-map">🗺 الخريطة</button><button class="px-b g" id="px-3d">🧊 تبديل لـ3D</button><div class="px-hud" id="px-hud"></div></div><div class="px-wrap"><canvas></canvas><div class="px-menu" id="px-menu"></div></div><div class="px-panel" id="px-panel"></div><div class="px-cap">ندى والوكلاء العشرة ذكاء اصطناعي. الحركة والكلام في الشاشة تمثيل بصري. المعلومات اللي بتتعرض في اللوحات حقيقية من مركز القيادة. الكلام اللي في الفقاعات هو آخر حالة سجّلها الوكيل نفسه.</div>';
+ root.className='px';root.innerHTML='<div class="px-top"><b id="px-title"></b><button class="px-b" id="px-q">📋 المهام</button><button class="px-b" id="px-tk" style="background:#6fd1a0;border-bottom-color:#2e8a5f">💬 كلّم وكيل</button><button class="px-b g" id="px-gr">🏆 النمو</button><button class="px-b g" id="px-mt">🗓 الاجتماع اليومي</button><button class="px-b g" id="px-map">🗺 الخريطة</button><button class="px-b g" id="px-3d">🧊 تبديل لـ3D</button><div class="px-hud" id="px-hud"></div></div><div class="px-wrap"><canvas></canvas><div class="px-menu" id="px-menu"></div></div><div class="px-panel" id="px-panel"></div><div class="px-cap">ندى والوكلاء العشرة ذكاء اصطناعي. الحركة والكلام في الشاشة تمثيل بصري. المعلومات اللي بتتعرض في اللوحات حقيقية من مركز القيادة. الكلام اللي في الفقاعات هو آخر حالة سجّلها الوكيل نفسه.</div>';
  const cv=root.querySelector('canvas'),c=cv.getContext('2d'),wrap=root.querySelector('.px-wrap'),panel=root.querySelector('#px-panel'),menu=root.querySelector('#px-menu');
  const TM=(meta('team')||{}),AG=TM.agents||{};
  const stale=!TM.updated||(Date.now()-new Date(TM.updated).getTime())>864e5;
@@ -82,7 +82,7 @@ function mount(){
  const agentHtml=k=>{const a=TEAM.find(x=>x.k===k)||{n:k,r:''},A=AG[k]||{};
   return closeBtn+'<h3>'+E(a.n)+' <span class="px-ai">AI وكيل ذكاء اصطناعي</span></h3><div><b>'+E(a.r)+'</b> <small>'+E(a.d||'')+'</small></div>'+
   (A.now?'<p><b>بيعمل دلوقتي'+(A.at?' <small>(آخر تقرير '+E(A.at)+')</small>':'')+':</b><br>'+E(A.now)+'</p>':'<p><small>مفيش تقرير حالي من '+E(a.n)+'.</small></p>')+
-  '<b>الجاي:</b>'+list(A.next)+'<b>اتعمل:</b>'+list((A.done||[]).slice(0,6))+(A.instr?'<b>تعليماته:</b><br><small>'+E(String(A.instr).slice(0,300))+'</small>':'')+staleTxt()};
+  '<b>الجاي:</b>'+list(A.next)+'<b>اتعمل:</b>'+list((A.done||[]).slice(0,6))+'<p><button class="px-b" data-px="talk" data-k="'+E(k)+'">💬 كلّم '+E(a.n)+'</button></p>'+(A.instr?'<b>تعليماته:</b><br><small>'+E(String(A.instr).slice(0,300))+'</small>':'')+staleTxt()};
  const nadaHtml=()=>closeBtn+'<h3>'+E(MGR.n)+' <span class="px-ai">AI ذكاء اصطناعي</span></h3><div><b>'+E(MGR.r)+'</b><br><small>'+E(MGR.d)+'</small></div><p>قرارات مستنية قرارك: <b>'+AR(nDec())+'</b><br>مهام عليك: <b>'+AR(nHim())+'</b><br>خطوط واقفة: <b>'+AR(lines().filter(l=>l.status==='block').length)+'</b> من '+AR(lines().length)+'</p>';
  const boardHtml=()=>{const L=lines(),cnt=s=>L.filter(l=>l.status===s).length,hm=byKind('task_him').filter(x=>x.status!=='done');
   return closeBtn+'<h3>لوحة الشغل</h3><p>خطوط شغالة: <b>'+AR(cnt('run'))+'</b> · مستنية: <b>'+AR(cnt('wait'))+'</b> · واقفة: <b>'+AR(cnt('block'))+'</b> · خلصانة: <b>'+AR(cnt('done'))+'</b></p><b>المهام اللي عليك:</b>'+(hm.length?'<ul>'+hm.slice(0,12).map(x=>'<li>'+E(x.title)+'</li>').join('')+'</ul>':'<small>مفيش.</small>')};
@@ -103,10 +103,11 @@ function mount(){
  const gHtml=()=>{const m=MS(),l=lvl(),n=Math.floor((goal.earned||0)/1000);return closeBtn+'<h3>🏆 مستوى الشركة '+AR(l)+' من '+AR(m.length)+'</h3><small>المستوى بيتفتح بإنجاز مسجل في البيانات بس. مفيش نمو من اللعب.</small>'+m.map(x=>'<div style="margin:4px 0">'+(x[2]?'✔ ':'🔒 ')+'<b>'+E(x[0])+'</b><br><small>'+E(x[1])+'</small></div>').join('')+'<p><b>بوابة الفلوس:</b> عملة ذهب تنزل لكل ١٠٠٠ جنيه دخل فعلي مسجل. المسجل دلوقتي: '+AR(goal.earned||0)+' جنيه'+(n?' ('+AR(n)+' عملة).':' يعني مفيش عملات لسه.')+'</p>'};
  const OPEN=key=>{if(!key){panel.style.display='none';P.open=null;return}
   const [t,a]=[key.split(':')[0],key.slice(key.indexOf(':')+1)];
-  const h=t==='agent'?agentHtml(a):t==='nada'?nadaHtml():t==='board'?boardHtml():t==='goal'?goalHtml():t==='line'?lineHtml(a):t==='dec'?decHtml(a):t==='min'?minutesHtml():t==='quests'?qHtml():t==='growth'?gHtml():'';
-  if(!h){return}panel.innerHTML=h;panel.style.display='block';P.open=key};
+  const h=t==='agent'?agentHtml(a):t==='nada'?nadaHtml():t==='board'?boardHtml():t==='goal'?goalHtml():t==='line'?lineHtml(a):t==='dec'?decHtml(a):t==='min'?minutesHtml():t==='quests'?qHtml():t==='talk'?'<div class="px-tkw"></div>':t==='growth'?gHtml():'';
+  if(!h){return}panel.innerHTML=(t==='talk'?closeBtn:'')+h;panel.style.display='block';P.open=key;if(t==='talk'&&window.OPSTALK){const w=panel.querySelector('.px-tkw');w.style.paddingTop='4px';window.OPSTALK.mount(w,a==='x'?null:a)}};
  panel.addEventListener('click',async e=>{
   if(e.target.closest('[data-px=close]')){OPEN(null);return}
+  const tb=e.target.closest('[data-px=talk]');if(tb){OPEN('talk:'+tb.dataset.k);return}
   const qb=e.target.closest('[data-qi]');if(qb){const x=QS()[+qb.dataset.qi];if(x){if(me.room!==x.room)setRoom(x.room,192,x.room==='hub'?150:184);OPEN(x.key)}return}
   const b=e.target.closest('[data-ga]');if(!b)return;const box=b.closest('.px-ap'),k=box.dataset.k,a=b.dataset.ga,v=b.dataset.v;
   if(a==='cancel'){OPEN(P.open);return}
@@ -259,7 +260,7 @@ function mount(){
  function hud(){const qb=root.querySelector('#px-q');if(qb)qb.textContent='📋 المهام ('+AR(QS().length)+')';root.querySelector('#px-hud').innerHTML='<span>💰 '+AR(goal.earned||0)+' / '+AR(goal.target)+'</span><span>📩 قرارات '+AR(nDec())+'</span><span>📋 عليك '+AR(nHim())+'</span><span>🏭 شغالة '+AR(lines().filter(l=>l.status==='run').length)+'</span><span>🏆 مستوى '+AR(lvl())+'/'+AR(MS().length)+'</span>'}
  function mapMenu(){menu.innerHTML=ROOMS.map(r=>'<button data-r="'+r+'">'+(r===me.room?'📍 ':'')+E(roomName(r))+'</button>').join('');}
  menu.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=b.dataset.r;setRoom(r,192,r==='hub'?150:184)});
- root.querySelector('#px-q').onclick=()=>{P.open==='quests'?OPEN(null):OPEN('quests')};root.querySelector('#px-gr').onclick=()=>{P.open==='growth'?OPEN(null):OPEN('growth')};root.querySelector('#px-mt').onclick=runMeeting;
+ root.querySelector('#px-tk').onclick=()=>{P.open&&P.open.startsWith('talk')?OPEN(null):OPEN('talk:x')};root.querySelector('#px-q').onclick=()=>{P.open==='quests'?OPEN(null):OPEN('quests')};root.querySelector('#px-gr').onclick=()=>{P.open==='growth'?OPEN(null):OPEN('growth')};root.querySelector('#px-mt').onclick=runMeeting;
  root.querySelector('#px-map').onclick=()=>{mapMenu();menu.style.display=menu.style.display==='block'?'none':'block'};
  root.querySelector('#px-3d').onclick=()=>{try{localStorage.setItem('ops-mode','3d')}catch(e){}location.reload()};
  const lp=ev=>{const rc=cv.getBoundingClientRect(),t=ev.touches?ev.touches[0]:ev;return {x:(t.clientX-rc.left)/rc.width*W,y:(t.clientY-rc.top)/rc.height*H}};
@@ -268,7 +269,7 @@ function mount(){
   NP().forEach(n=>{if(n.key&&p.x>=n.x-13&&p.x<=n.x+13&&p.y>=n.y-36&&p.y<=n.y+2&&n.y>by){hit=n;by=n.y}});
   if(hit){OPEN(hit.key);if(hit.w!=null)tgt={x:hit.x+hit.w/2,y:Math.min(FLOOR1,hit.y+hit.h+8)};return}
   tgt={x:Math.min(W-10,Math.max(10,p.x)),y:Math.min(FLOOR1+6,Math.max(FLOOR0+4,p.y))};menu.style.display='none'});
- const kd=e=>{if(!root.isConnected)return;const tg=(e.target.tagName||'');if(tg==='INPUT'||tg==='TEXTAREA')return;
+ const kd=e=>{if(!root.isConnected)return;const tg=(e.target.tagName||'');if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT')return;
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){keys[e.key]=1;e.preventDefault()}else if('wasd'.includes(e.key)&&e.key.length===1)keys[e.key]=1;
   else if((e.key==='e'||e.key==='E'||e.key==='Enter')&&near&&near.key)OPEN(near.key);else if(e.key==='Escape')OPEN(null)};
  const ku=e=>{delete keys[e.key]};
