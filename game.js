@@ -414,6 +414,20 @@ function build(T,R,cv,root,ctx,FX){
   Object.keys(grp).forEach(k=>{h+='<h4>'+E(k)+' ('+AR(grp[k].length)+')</h4>';grp[k].forEach(i=>{const x=Q[i];h+='<button class="qi" data-q="'+i+'">'+x.ico+' '+E(x.t.length>70?x.t.slice(0,69)+'…':x.t)+(x.kind.startsWith('الجاي')?'<small>'+E(x.kind)+'</small>':'')+'</button>'})});
   h+='<div class="gm-note">المهمة بتتقفل لما حالتها تتغير في مركز القيادة، مش من اللعبة.</div>';qPanel.innerHTML=h;
   qPanel.onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const x=Q[+b.dataset.q];pinned=x.who;showInfo(x.who,x);const px=OX(x.who),pz=OZ(x.who);walking=new T.Vector3(px,0,pz+(pz>3?-3:3))}})();
+ // === الاجتماع اليومي (من التقارير الفعلية، الحركة والحوار تمثيل) ===
+ const bM=mk('button','gm-btn m','🗓 الاجتماع'),mPanel=mk('div','gm-q gm-m','');let meetT=[];
+ function meeting(){meetT.forEach(clearTimeout);meetT=[];const ox=OX(oGrp),oz=OZ(oGrp),N=npcs.length,R=5.2;
+  npcs.forEach((n,i)=>{const an=Math.PI*(.18+.64*(i/Math.max(1,N-1)));const pt={x:ox+R*Math.cos(an),z:oz-R*Math.sin(an)*.8};
+   goTo(n,pt,()=>{n.state='meet';n.t=70;n.ry=Math.atan2(ox-n.rb.position.x,oz-n.rb.position.z)})});
+  const dec=byKind('decision').filter(d=>d.status==='open').length,blk=lines.filter(l=>mmcls(l.status)==='blk').length,th=byKind('task_him').filter(x=>x.status!=='done').length;
+  const d0=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+  let h='<div class="qp">محضر اجتماع '+E(d0)+'</div><div class="gm-note">من تقارير الوكلاء الفعلية. الحركة والكلام في اللعبة تمثيل. اللي بيتقرر بيتقرر عندك في غرفة الموافقات.</div>';
+  h+='<h4>الأرقام</h4><div class="qb">قرارات مستنياك: '+AR(dec)+' · خطوط واقفة: '+AR(blk)+' · مهام عليك: '+AR(th)+'</div><h4>تقارير الفريق</h4>';
+  npcs.forEach(n=>{const A=n.A||{};h+='<div class="qb"><b>'+E(n.a.n)+'</b> <small>'+E(A.at?('(تقرير '+A.at+')'):'(مفيش تقرير)')+'</small><br>'+E(A.now?snip(A.now):'مفيش تقرير لسه')+(A.next&&A.next[0]?'<br><small>الجاي: '+E(snip(A.next[0]))+'</small>':'')+'</div>'});
+  mPanel.innerHTML=h;mPanel.style.display='block';qPanel.style.display='none';
+  const ready=()=>{npcs.forEach((n,i)=>{meetT.push(setTimeout(()=>{if(n.state!=='meet')return;n.say=5;n.talk=5;setBubble(n.bub,snip(n.A.now||'مفيش تقرير لسه.'),n.col)},i*5200))})};
+  meetT.push(setTimeout(ready,9000))}
+ bM.onclick=()=>{if(mPanel.style.display==='block'){mPanel.style.display='none';meetT.forEach(clearTimeout);npcs.forEach(n=>{if(n.state==='meet'){n.state='idle';n.t=1}})}else meeting()};
  bQ.textContent='📜 المهام ('+AR(Q.length)+')';bQ.onclick=()=>{qPanel.style.display=qPanel.style.display==='block'?'none':'block'};
  // === حركة الشخصيات ===
  function pickAct(n){const W=Object.assign({},n.P.w);if(!n.has){W.work*=.3;W.wander+=2}let tot=0;for(const k in W)tot+=W[k];let r=Math.random()*tot,ch='work';for(const k in W){if((r-=W[k])<=0){ch=k;break}}return ch}
@@ -458,7 +472,7 @@ function build(T,R,cv,root,ctx,FX){
   U.legL.rotation.x=lL;U.legR.rotation.x=lR;U.armL.rotation.x=aL;U.armR.rotation.x=aR;U.armR.rotation.z=aRz;
   rb.position.y=n.state==='walk'?Math.abs(Math.sin(n.ph))*.05:Math.sin(t*2+n.idx)*.015;
   // وش
-  const fk=near?'happy':(n.state==='chat'||n.talk>0)?'talk':n.state==='coffee'?'happy':(n.state==='work'||n.state==='board')?(n.has?'focus':'sleepy'):n.state==='walk'?'neutral':(n.has?'neutral':'sleepy');
+  const fk=near?'happy':(n.state==='chat'||n.state==='meet'&&n.talk>0||n.talk>0)?'talk':n.state==='coffee'?'happy':(n.state==='work'||n.state==='board')?(n.has?'focus':'sleepy'):n.state==='walk'?'neutral':(n.has?'neutral':'sleepy');
   if(n.fk!==fk){n.fk=fk;U.faceMat.map=faceTex(fk,U.faceCol);U.faceMat.needsUpdate=true}
   // فقاعة
   n.talk=Math.max(0,(n.talk||0)-dt);n.hcd=Math.max(0,(n.hcd||0)-dt);
