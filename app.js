@@ -288,7 +288,7 @@ function bindEsc(){
  document.querySelectorAll('[data-esc]').forEach(c=>c.onchange=()=>{const k=c.dataset.esc,n=+c.dataset.n;let a;try{a=JSON.parse(localStorage.getItem('esc:'+k)||'[]')}catch(e){a=[]}a=a.filter(x=>x!==n);if(c.checked)a.push(n);localStorage.setItem('esc:'+k,JSON.stringify(a));render()});
 }
 function render(){if(VC&&route()!=='talk')voiceStop(true);const r=VIEWS[route()]?route():'today';const y=window.scrollY;$('#app').innerHTML=shell(VIEWS[r](),TITLES[r]);bind();bindEsc();window.scrollTo(0,y);if(r==='game')loadGame()}
-function loadGame(){window.OPSCTX={send,state,TEAM,MGR,byKind,meta,ST,E,AR,money,mmcls,load};const go=()=>window.OPSGAME.mount();if(window.OPSGAME)go();else{const x=document.createElement('script');x.src='game.js?v=10';x.onload=go;x.onerror=()=>{const l=document.querySelector('.gm-load');if(l)l.textContent='ملف اللعبة مش بيتحمل'};document.head.appendChild(x)}}
+function loadGame(){window.OPSCTX={send,state,TEAM,MGR,byKind,meta,ST,E,AR,money,mmcls,load};const go=()=>window.OPSGAME.mount();if(window.OPSGAME)go();else{const x=document.createElement('script');x.src='game.js?v=11';x.onload=go;x.onerror=()=>{const l=document.querySelector('.gm-load');if(l)l.textContent='ملف اللعبة مش بيتحمل'};document.head.appendChild(x)}}
 let timer;
 async function start(){await load();render();clearInterval(timer);timer=setInterval(async()=>{if(route()==='talk'||route()==='game'||VC||$('#modal').hidden===false||(document.activeElement&&['TEXTAREA','INPUT','SELECT'].includes(document.activeElement.tagName)))return;await load();render()},20000)}
 window.addEventListener('hashchange',()=>{window.scrollTo(0,0);if(state.session)render()});
