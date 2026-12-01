@@ -296,6 +296,8 @@ function bind(){
 function bindEsc(){
  document.querySelectorAll('[data-esc]').forEach(c=>c.onchange=()=>{const k=c.dataset.esc,n=+c.dataset.n;let a;try{a=JSON.parse(localStorage.getItem('esc:'+k)||'[]')}catch(e){a=[]}a=a.filter(x=>x!==n);if(c.checked)a.push(n);localStorage.setItem('esc:'+k,JSON.stringify(a));render()});
 }
+VIEWS._team0=VIEWS.team;VIEWS.team=function(){const h=VIEWS._team0();if(sub())return h;const C=(state.meta.council||{}).value;if(!C||!(C.advisors||[]).length)return h;
+ return h+`<div class="sec">المجلس الاستشاري <span class="c">${AR(C.advisors.length)}</span></div><div class="note">${E(C.appointed||'')} · منفصل عن الوكلاء العشرة. ${E(C.label||'')}</div><div class="grid g2">`+C.advisors.map(x=>`<div class="card"><div class="row"><h4>مستشار ${E(x.role)}</h4><span class="est">AI</span></div><p>${E(x.scope||'')}</p><div class="note">آخر رأي (${E(C.date||'')}): ${E(x.opinion)}</div></div>`).join('')+'</div>'};
 function render(){if(VC&&route()!=='talk')voiceStop(true);const r=VIEWS[route()]?route():'today';const y=window.scrollY;$('#app').innerHTML=shell(VIEWS[r](),TITLES[r]);bind();bindEsc();window.scrollTo(0,y);if(r==='game')loadGame()}
 
 // ===== كلّم وكيل من داخل اللعبة (3D وبيكسل): نفس آلية كلّمني (صف في ops_commands + تحويل صوت لنص بـGemini) =====
