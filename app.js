@@ -184,7 +184,7 @@ const VIEWS={
   const WD=['الأحد','الاثنين','التلات','الأربع','الخميس','الجمعة','السبت'];
   const dname=d=>{try{return WD[new Date(d+'T12:00:00').getDay()]+' '+d}catch(e){return d}};
   const isSim=m=>m.sim||m.v===2||(m.date||'').includes('محاكاة');
-  let h=`<div class="note">تاريخ الحضارة من المحاضر: كل قرار وجلسة وناتج حقيقي متسجل هنا بالترتيب (الأحدث الأول). جلسات المحاكاة بالذكاء الاصطناعي معلّمة ومش بتت counted كشغل منجز. المصدر: <a href="#minutes">صفحة المحاضر</a>.</div>`;
+  let h=`<div class="note">تاريخ الحضارة من المحاضر: كل قرار وجلسة وناتج حقيقي متسجل هنا بالترتيب (الأحدث الأول). جلسات المحاكاة بالذكاء الاصطناعي معلّمة ومش بتحتسب كشغل منجز. المصدر: <a href="#minutes">صفحة المحاضر</a>.</div>`;
   h+=days.map(d=>{const dm=ms.filter(x=>x.day===d);
    const ev=[];
    dm.filter(x=>!isSim(x.m)).forEach(x=>{(x.m.decisions||[]).forEach(q=>ev.push({t:'قرار',x:'<b>'+E(q.name)+':</b> '+E(q.text)}));
