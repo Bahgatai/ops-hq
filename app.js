@@ -15,7 +15,7 @@ TEAM_SVG.nada="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"
 const ALL=[MGR].concat(TEAM);
 const TABS=[
  ['today','النهارده','☀'],['approvals','موافقات','✔'],['board','مين بيعمل إيه','⇄'],['lines','خطوط الشغل','☰'],
- ['trade','التجارة','▣'],['orders','الأوردرات','📦'],['money','الفلوس','◎'],['commands','أوامر','⌘'],['escape','خطة الهروب','🛡'],['team','الفريق','👥'],['game','لعبة الشركة','🎮'],['minutes','المحاضر','🗓'],['loops','الحلقات','∞'],['talk','كلّمني','🎙']];
+ ['trade','التجارة','▣'],['orders','الأوردرات','📦'],['money','الفلوس','◎'],['commands','أوامر','⌘'],['escape','خطة الهروب','🛡'],['team','الفريق','👥'],['game','لعبة الشركة','🎮'],['minutes','المحاضر','🗓'],['history','التاريخ','📜'],['loops','الحلقات','∞'],['talk','كلّمني','🎙']];
 const ST={run:'شغال',wait:'مستني',block:'واقف',pause:'متوقف',done:'خلص',open:'مستني قرارك',approved:'اتوافق',rejected:'اترفض',help:'محتاج مساعدة',listed:'اتحط للمراجعة',waiting_price:'مستني سعرك',sent:'اتبعت',seen:'اتشاف',pending:'مستني',draft:'مسودة'};
 const badge=s=>`<span class="badge b-${E(s)}">${E(ST[s]||s||'-')}</span>`;
 const est=p=>p&&p.estimate?'<span class="est">تقديري</span>':'';
@@ -140,10 +140,61 @@ const VIEWS={
  loops(){const D=(state.meta.loops||{}).value||{loops:[]};const L=D.loops||[];
   const lastCmd=id=>state.cmds.filter(c=>c.ref==='loop:'+id&&c.line==='حلقة').sort((x,y)=>String(y.created_at).localeCompare(String(x.created_at)))[0];
   return `<div class="note">الحلقات اللي شغالة فعلا بس، من سجل الوكلاء (مفيش حالة متألفة). الأزرار بتبعت أمر: الوكيل بينفذه في الدورة الجاية. حلقات الوكلاء التانيين بتتبعتلهم عن طريق المدير، والموقع نفسه مبينفذش حاجة. آخر تحديث للسجل: ${E(D.updated?fmtTime(D.updated):'لسه')}.</div>`+(L.length?L.map(l=>{const c=lastCmd(l.id);const st=l.status==='stop'?'متوقفة':'شغالة';return `<div class="card item"><div class="row"><h4>${E(l.name)}</h4><span class="badge">${st}</span></div><p>${E(l.does)}</p><div class="kv"><span>بتشتغل</span><b>${E(l.every)}</b></div>${l.once?'<div class="note">موعد مرة واحدة، مش حلقة متكررة</div>':''}<div class="kv"><span>المسؤول</span><b>${E(l.owner)}</b></div>${l.changed?`<div class="note">آخر تغيير ${E(l.changed)}</div>`:''}${c?`<div class="note">آخر أمر: ${E(c.body)} · ${fmtTime(c.created_at)} · ${badge(c.status)}${c.reply?'<br>'+E(c.reply):''}</div>`:''}<div class="btns"><button class="btn" onclick="send('command','loop:${E(l.id)}','${l.status==='stop'?'start':'stop'}','حلقة').then(()=>render())">${l.own?(l.status==='stop'?'شغّل':'وقّف'):'ابعت طلب إيقاف للمدير'}</button></div>${l.own?'':`<div class="note">مش بيتنفذ من الموقع. الطلب بيوصل للمدير يبلّغه للوكيل. المصدر: ${E(l.src||'')}</div>`}</div>`}).join(''):`<div class="note">مفيش حلقات متسجلة لسه.</div>`)},
- minutes(){const ks=Object.keys(state.meta).filter(k=>k.startsWith('meeting:')).sort().reverse();
+ minutes(){const ks=Object.keys(state.meta).filter(k=>k.startsWith('meeting:'));
   if(!ks.length)return `<div class="note">لسه مفيش محاضر محفوظة. أول محضر بيتخزن أول مرة التقارير تتجمع بعد الساعة ٩ الصبح (بتوقيت القاهرة).</div>`;
-  return `<div class="note">محضر كل يوم بيتجمع من تقارير الوكلاء الفعلية (مش حوار مألف). القرارات بتتاخد عندك أنت بس، والدفع والنشر بيتأكدوا معاك في الشات.</div>`+ks.map(k=>{const m=(state.meta[k]||{}).value||{};const ag=m.agents||{};
-   return `<div class="card item"><div class="row"><h4>محضر ${E(m.date||k.slice(8))}</h4><span class="mut">اتجمع ${E(m.made_at||'')}</span></div>${mtgSec(m)}<div class="sec">تقارير الوكلاء</div>${Object.keys(ag).map(n=>{const x=ag[n]||{};const nm=((TEAM.find(t=>t.k===n)||{}).n)||n;return `<p><b>${E(nm)}</b> <small>${x.at?'(تقرير '+E(x.at)+')':''}</small><br>${E(x.now||'مفيش تقرير')}<br><small>${(x.today&&x.today.length)?'ناتج النهاردة: '+E(x.today.join('، ')):'مفيش ناتج النهاردة'}</small>${x.next&&x.next[0]?'<br><small>الجاي: '+E(x.next[0])+'</small>':''}</p>`}).join('')}</div>`}).join('')},
+  const dayOf=(k,m)=>m.day||(k.slice(8).match(/^\d{4}-\d{2}-\d{2}/)||[''])[0];
+  const ms=ks.map(k=>{const m=(state.meta[k]||{}).value||{};return{k,m,day:dayOf(k,m)}}).filter(x=>x.day);
+  const days=[...new Set(ms.map(x=>x.day))].sort().reverse();
+  const WD=['الأحد','الاثنين','التلات','الأربع','الخميس','الجمعة','السبت'];
+  const dname=d=>{try{return WD[new Date(d+'T12:00:00').getDay()]+' '+d}catch(e){return d}};
+  const isSim=m=>m.sim||m.v===2||(m.date||'').includes('محاكاة');
+  const timeOf=m=>m.time||m.made_at||'';
+  const simBody=m=>{let h='';
+   h+=`<div class="note">🤖 <b>جلسة محاكاة بالذكاء الاصطناعي</b> — مش اجتماع حقيقي ولا شغل منجز.${m.n?' الجلسة '+AR(m.n)+'.':''}${m.time?' الساعة '+E(m.time)+'.':''}</div>`;
+   if(m.agenda)h+=`<div class="sec">جدول الأعمال</div><p>${E(m.agenda)}</p>`;
+   if(m.real)h+=`<div class="sec">الحالة الحقيقية</div><p>${E(m.real)}</p>`;
+   if((m.opinions||[]).length)h+=`<div class="sec">آراء الأعضاء (محاكاة AI)</div>`+m.opinions.map(o=>`<p><b>${E(o.who)}</b>: ${E(o.text)}</p>`).join('');
+   if((m.councilAdv||[]).length)h+=`<div class="sec">آراء المجلس الاستشاري (محاكاة AI)</div>`+m.councilAdv.map(o=>`<p><b>${E(o.role)}</b>: ${E(o.text)}</p>`).join('');
+   if((m.scenarios||[]).length)h+=`<div class="sec">السيناريوهات</div>`+m.scenarios.map((x,i)=>`<p>${AR(i+1)}) ${E(x)}</p>`).join('');
+   if((m.proposed||[]).length)h+=`<div class="sec">قرارات مقترحة (لم تُنفذ — مستنية موافقتك)</div>`+m.proposed.map(p=>`<p><b>قرار مقترح:</b> ${E(p.text)}${p.owner?`<br><small>المالك: ${E(p.owner)}</small>`:''}${p.due?`<br><small>الموعد: ${E(p.due)}</small>`:''}</p>`).join('');
+   h+=`<div class="sec">اتنفذ</div>`+((m.executed||[]).length?m.executed.map(x=>`<p>${E(x)}</p>`).join(''):'<p>لا شيء.</p>');
+   return h};
+  const realBody=m=>{const ag=m.agents||{};let h=mtgSec(m);
+   if(Object.keys(ag).length)h+=`<div class="sec">تقارير الوكلاء</div>`+Object.keys(ag).map(n=>{const x=ag[n]||{};const nm=((TEAM.find(t=>t.k===n)||{}).n)||n;return `<p><b>${E(nm)}</b> <small>${x.at?'(تقرير '+E(x.at)+')':''}</small><br>${E(x.now||'مفيش تقرير')}<br><small>${(x.today&&x.today.length)?'ناتج النهاردة: '+E(x.today.join('، ')):'مفيش ناتج النهاردة'}</small>${x.next&&x.next[0]?'<br><small>الجاي: '+E(x.next[0])+'</small>':''}</p>`}).join('');
+   return h};
+  const daySum=dm=>{const sims=dm.filter(x=>isSim(x.m));const real=dm.find(x=>!isSim(x.m));
+   const parts=[];
+   if(real)parts.push('محضر التقارير الفعلية');
+   if(sims.length)parts.push(AR(sims.length)+' '+(sims.length===1?'جلسة محاكاة AI':'جلسات محاكاة AI'));
+   const nd=(real&&real.m.decisions||[]).length;if(nd)parts.push(AR(nd)+' قرارات من بهجت');
+   const prop=sims.reduce((a,x)=>a+((x.m.proposed||[]).length),0);if(prop)parts.push(AR(prop)+' قرار مقترح لم يُنفذ');
+   const ex=sims.reduce((a,x)=>a+((x.m.executed||[]).length),0);if(ex)parts.push(AR(ex)+' بند اتنفذ');
+   return parts.join(' · ')||'—'};
+  let h=`<div class="note">كل المحاضر مرتبة باليوم (الأحدث الأول). دوس على أي محضر يتفتح: جدول الأعمال والحالة الحقيقية والآراء والسيناريوهات والقرارات. محضر اليوم بيتجمع من تقارير الوكلاء الفعلية (مش حوار مألف)، وجلسات المحاكاة معلّمة "جلسة محاكاة بالذكاء الاصطناعي". القرارات بتتاخد عندك أنت بس، والدفع والنشر بيتأكدوا معاك في الشات. <a href="#history">📜 صفحة التاريخ الكامل</a></div>`;
+  h+=days.map(d=>{const dm=ms.filter(x=>x.day===d).sort((a,b)=>String(timeOf(b.m)).localeCompare(String(timeOf(a.m))));
+   return `<div class="sec" style="margin-top:14px">📅 ${E(dname(d))}</div><div class="note">ملخص اليوم: ${E(daySum(dm))}</div>`+dm.map(x=>{const m=x.m;const sim=isSim(m);
+    const title=sim?`جلسة محاكاة بالذكاء الاصطناعي${m.n?' '+AR(m.n):''}${m.agenda?': '+E(m.agenda):''}`:`محضر ${E(m.date||x.k.slice(8))}`;
+    return `<details class="card item"><summary style="cursor:pointer"><b>${title}</b> ${sim?'<span class="badge">محاكاة AI</span>':'<span class="badge b-done">تقارير فعلية</span>'} <span class="mut">${E(timeOf(m))}</span></summary>${sim?simBody(m):realBody(m)}</details>`}).join('')}).join('');
+  return h},
+ history(){const ks=Object.keys(state.meta).filter(k=>k.startsWith('meeting:'));
+  if(!ks.length)return `<div class="note">لسه مفيش تاريخ مسجل. التاريخ بيتبنى من المحاضر أول بأول.</div>`;
+  const dayOf=(k,m)=>m.day||(k.slice(8).match(/^\d{4}-\d{2}-\d{2}/)||[''])[0];
+  const ms=ks.map(k=>{const m=(state.meta[k]||{}).value||{};return{k,m,day:dayOf(k,m)}}).filter(x=>x.day);
+  const days=[...new Set(ms.map(x=>x.day))].sort().reverse();
+  const WD=['الأحد','الاثنين','التلات','الأربع','الخميس','الجمعة','السبت'];
+  const dname=d=>{try{return WD[new Date(d+'T12:00:00').getDay()]+' '+d}catch(e){return d}};
+  const isSim=m=>m.sim||m.v===2||(m.date||'').includes('محاكاة');
+  let h=`<div class="note">تاريخ الحضارة من المحاضر: كل قرار وجلسة وناتج حقيقي متسجل هنا بالترتيب (الأحدث الأول). جلسات المحاكاة بالذكاء الاصطناعي معلّمة ومش بتت counted كشغل منجز. المصدر: <a href="#minutes">صفحة المحاضر</a>.</div>`;
+  h+=days.map(d=>{const dm=ms.filter(x=>x.day===d);
+   const ev=[];
+   dm.filter(x=>!isSim(x.m)).forEach(x=>{(x.m.decisions||[]).forEach(q=>ev.push({t:'قرار',x:'<b>'+E(q.name)+':</b> '+E(q.text)}));
+    (x.m.changes||[]).forEach(c=>ev.push({t:'تغيير',x:E(c)}))});
+   dm.filter(x=>isSim(x.m)).sort((a,b)=>String(a.m.time||'').localeCompare(String(b.m.time||''))).forEach(x=>{const m=x.m;
+    ev.push({t:'محاكاة',x:'🤖 <b>جلسة محاكاة بالذكاء الاصطناعي'+(m.n?' '+AR(m.n):'')+'</b>'+(m.time?' ('+E(m.time)+')':'')+(m.agenda?': '+E(m.agenda):'')+((m.proposed||[]).length?'<br><small>قرار مقترح (لم يُنفذ): '+E(m.proposed.map(p=>p.text).join(' ؛ '))+'</small>':'')});
+    (m.executed||[]).forEach(x2=>ev.push({t:'اتنفذ',x:'✅ '+E(x2)}))});
+   if(!ev.length)ev.push({t:'—',x:'مفيش أحداث مسجلة في المحاضر لهذا اليوم'});
+   return `<div class="sec" style="margin-top:14px">📅 ${E(dname(d))}</div><div class="card item">`+ev.map(e=>`<p>${e.x}</p>`).join('')+`</div>`}).join('');
+  return h},
  team(){const T=(state.meta.team||{}).value||null;const ag=T&&T.agents||{};const upd=T&&T.updated;
   const id=sub();const a=ALL.find(x=>x.k===id);
   if(a){const d=ag[a.k]||{};const ins=state.cmds.find(c=>c.kind==='command'&&c.ref==='agent:'+a.k&&c.line==='تعليمات');const msgs=state.cmds.filter(c=>c.kind==='message'&&c.ref==='agent:'+a.k);const wk=state.cmds.find(c=>c.kind==='command'&&c.ref==='agent:'+a.k&&c.line==='اشتغل');
