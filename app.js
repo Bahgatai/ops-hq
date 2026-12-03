@@ -150,7 +150,7 @@ const VIEWS={
   const PA=meta('plan-approval')||{};const pc=state.cmds.filter(c=>c.ref==='plan-approve'&&c.line==='خطة اليوم').sort((x,y)=>String(y.created_at).localeCompare(String(x.created_at)))[0];const wait=pc&&pc.status==='sent';
   const txt=v=>typeof v==='string'?v:(v&&v.t)||'';
   let tot=0;
-  const rows=TEAM.map(a=>{const d=ag[a.k]||{};const td=(d.today||[]).map(txt).filter(Boolean);const nx=(d.next||[]).map(txt).filter(Boolean);const L=td.length?td:nx;const src=td.length?'خطة النهارده':'الخطوات الجاية من آخر تقرير';tot+=L.length;
+  const rows=TEAM.map(a=>{const d=ag[a.k]||{};const td=(d.today||[]).map(txt).filter(Boolean);const nx=(d.next||[]).map(txt).filter(Boolean);const L=td.length?td:nx;const src=td.length?'من قايمة "النهارده" في تقرير الوكيل (ممكن تكون قديمة، شوف وقت التقرير)':'الخطوات الجاية من آخر تقرير';tot+=L.length;
    return `<div class="card item"><p><b>${E(a.n)}</b> · <small>${E(a.r)}</small> <span class="badge b-pause">${E(d.at?('تقرير '+d.at):'لسه مفيش تقرير')}</span></p>${L.length?`<p><small>${E(src)}</small></p><ul>${L.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:`<p class="note">مفيش خطة متسجلة لحد دلوقتي.</p>`}</div>`}).join('');
   const ok=PA.date===today;
   return `<div class="card item"><p><b>🗒 اجتماع الصبح: خطة كل موظف في مكان واحد</b> ${ok?'<span class="badge b-done">اتوافق عليها '+E(PA.at||'')+'</span>':'<span class="badge b-wait">مستنية موافقتك</span>'}${wait?' <span class="badge b-wait">طلبك قيد التنفيذ</span>':''}</p><p>الخطة مأخوذة من تقارير الوكلاء الحقيقية بس (مفيش حاجة متألفة). موافقتك هنا بتسجّل إنك اطّلعت ووافقت على الخطة دي، لكن أي دفع أو نشر أو إرسال باسمك بيتأكد معاك في الشات الأول.</p><div class="btns"><button class="btn ok" onclick="window.PLAN()">وافق على الخطة كلها</button></div></div>`+rows},
