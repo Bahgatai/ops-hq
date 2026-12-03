@@ -138,11 +138,13 @@ const VIEWS={
  talk(){return `<div class="card"><h3>🎙 كلّمني بالصوت</h3><p>كلامك بيتحوّل لنص بواسطة <b>Gemini (ذكاء اصطناعي)</b> ويتبعت للمدير (الوكيل الرئيسي). <b>الرد جاي من المدير، مش من Gemini</b>، وGemini بس بيقراه بصوت. <b>فيه تأخير:</b> الرد غالبًا بياخد من دقيقة لعدة دقايق، والصفحة هتنطقه أول ما يوصل (سيبها مفتوحة). الصوت بيروح لجوجل علشان يتحوّل لنص. الصفحة محادثة بس: أي أمر حساس (فلوس، نشر، إرسال باسمك) لازم موافقة منك صريحة ومش بيتنفذ من الصوت.</p>
  <div class="btns"><button class="btn gold" id="mic">ابدأ المحادثة 🎙</button><button class="btn" id="micx" style="display:none">وقّف</button></div><div class="note" id="mst">جاهز. الزرار بيطلب إذن الميكروفون.</div><div class="sec">النص</div><div class="card" id="mlog" style="min-height:120px;white-space:pre-wrap"></div></div>`},
  ideas(){const D=(state.meta['ideas-log']||{}).value||{items:[]};const L=D.items||[];
-  const BS={built:['مبني','b-done'],part:['مبني جزئيًا','b-wait'],missing:['ناقص','b-block']};
+  const NS=(state.meta['notify-settings']||{}).value||{};const nc=state.cmds.filter(c=>c.ref==='notify'&&c.line==='تنبيهات').sort((x,y)=>String(y.created_at).localeCompare(String(x.created_at)))[0];const nwait=nc&&nc.status==='sent';
+  const ncard=`<div class="card item"><p><b>🔔 تنبيهات واتساب (من غير أداة مدفوعة)</b> <span class="badge ${NS.enabled?'b-done':'b-pause'}">${NS.enabled?'شغّالة':'مقفولة'}</span>${nwait?' <span class="badge b-wait">طلبك قيد التنفيذ</span>':''}</p><p>لما مهمة تخلص أو تظهر مهمة محتاجة قرارك، بيوصلك تنبيه على واتساب. التنبيه بيتبعت عن طريق المدير (مش من الموقع مباشرة)، وبيوصل في حدود ٥ دقايق تقريبًا من الحدث. الأحداث بتتاخد من قايمة المهام الحقيقية بس.${NS.updated?' <small>آخر فحص: '+E(NS.updated)+'</small>':''}</p><div class="btns"><button class="btn ok" onclick="window.NTF(true)">شغّلها</button><button class="btn no" onclick="window.NTF(false)">اقفلها</button></div></div>`;
+    const BS={built:['مبني','b-done'],part:['مبني جزئيًا','b-wait'],missing:['ناقص','b-block']};
   const dec=n=>state.items.find(i=>i.key==='d-r-idea-'+n);
   const DS={open:['مستني قرارك','b-wait'],approved:['اتوافق: هنبنيه','b-done'],rejected:['اترفض: يتشال من الخطة','b-block']};
   if(!L.length)return `<div class="note">لسه مفيش أفكار متسجلة.</div>`;
-  return `<div class="note">10 أفكار من فيديوهين (بهاء حنيش وهيرميس). الحالة مكتوبة من اللي اتبنى فعلًا في مركز القيادة بس. كل فكرة ليها بند في «موافقات»: موافقة = نبنيها، رفض = تتشال.${D.updated?' <small>آخر تحديث: '+E(D.updated)+'</small>':''}</div>`+L.map(x=>{const b=BS[x.st]||[x.st,'b-pause'];const d=dec(x.n);const ds=d?(DS[d.status]||[ST[d.status]||d.status,'b-pause']):null;
+  return ncard+`<div class="note">10 أفكار من فيديوهين (بهاء حنيش وهيرميس). الحالة مكتوبة من اللي اتبنى فعلًا في مركز القيادة بس. كل فكرة ليها بند في «موافقات»: موافقة = نبنيها، رفض = تتشال.${D.updated?' <small>آخر تحديث: '+E(D.updated)+'</small>':''}</div>`+L.map(x=>{const b=BS[x.st]||[x.st,'b-pause'];const d=dec(x.n);const ds=d?(DS[d.status]||[ST[d.status]||d.status,'b-pause']):null;
    return `<div class="card item" ${d&&d.status==='rejected'?'style="opacity:.55"':''}><p><b>${AR(x.n)}. ${E(x.t)}</b> <span class="badge ${b[1]}">${E(b[0])}</span>${ds?` <span class="badge ${ds[1]}">${E(ds[0])}</span>`:''}</p><p>${E(x.d)}</p><p><small>${E(x.note)}</small></p><p><small>المصدر: ${E(x.src)}</small></p></div>`}).join('')},
  loops(){const D=(state.meta.loops||{}).value||{loops:[]};const L=D.loops||[];
   const lastCmd=id=>state.cmds.filter(c=>c.ref==='loop:'+id&&c.line==='حلقة').sort((x,y)=>String(y.created_at).localeCompare(String(x.created_at)))[0];
@@ -390,6 +392,7 @@ function bindEsc(){
 }
 VIEWS._team0=VIEWS.team;VIEWS.team=function(){const h=VIEWS._team0();if(sub())return h;const C=(state.meta.council||{}).value;if(!C||!(C.advisors||[]).length)return h;
  return h+`<div class="sec">المجلس الاستشاري <span class="c">${AR(C.advisors.length)}</span></div><div class="note">${E(C.appointed||'')} · منفصل عن الوكلاء العشرة. ${E(C.label||'')}</div><div class="grid g2">`+C.advisors.map(x=>`<div class="card"><div class="row"><h4>مستشار ${E(x.role)}</h4><span class="est">AI</span></div><p>${E(x.scope||'')}</p><div class="note">آخر رأي (${E(C.date||'')}): ${E(x.opinion)}</div></div>`).join('')+'</div>'};
+window.NTF=on=>send('message','notify',on?'on':'off','تنبيهات');
 function render(){if(VC&&route()!=='talk')voiceStop(true);const r=VIEWS[route()]?route():'today';const y=window.scrollY;$('#app').innerHTML=shell(VIEWS[r](),TITLES[r]);bind();bindEsc();window.scrollTo(0,y);if(r==='game')loadGame()}
 
 // ===== كلّم وكيل من داخل اللعبة (3D وبيكسل): نفس آلية كلّمني (صف في ops_commands + تحويل صوت لنص بـGemini) =====
