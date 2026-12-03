@@ -140,7 +140,21 @@ const VIEWS={
  loops(){const D=(state.meta.loops||{}).value||{loops:[]};const L=D.loops||[];
   const lastCmd=id=>state.cmds.filter(c=>c.ref==='loop:'+id&&c.line==='حلقة').sort((x,y)=>String(y.created_at).localeCompare(String(x.created_at)))[0];
   return `<div class="note">الحلقات اللي شغالة فعلا بس، من سجل الوكلاء (مفيش حالة متألفة). الأزرار بتبعت أمر: الوكيل بينفذه في الدورة الجاية. حلقات الوكلاء التانيين بتتبعتلهم عن طريق المدير، والموقع نفسه مبينفذش حاجة. آخر تحديث للسجل: ${E(D.updated?fmtTime(D.updated):'لسه')}.</div>`+(L.length?L.map(l=>{const c=lastCmd(l.id);const st=l.status==='stop'?'متوقفة':'شغالة';return `<div class="card item"><div class="row"><h4>${E(l.name)}</h4><span class="badge">${st}</span></div><p>${E(l.does)}</p><div class="kv"><span>بتشتغل</span><b>${E(l.every)}</b></div>${l.once?'<div class="note">موعد مرة واحدة، مش حلقة متكررة</div>':''}<div class="kv"><span>المسؤول</span><b>${E(l.owner)}</b></div>${l.changed?`<div class="note">آخر تغيير ${E(l.changed)}</div>`:''}${c?`<div class="note">آخر أمر: ${E(c.body)} · ${fmtTime(c.created_at)} · ${badge(c.status)}${c.reply?'<br>'+E(c.reply):''}</div>`:''}<div class="btns"><button class="btn" onclick="send('command','loop:${E(l.id)}','${l.status==='stop'?'start':'stop'}','حلقة').then(()=>render())">${l.own?(l.status==='stop'?'شغّل':'وقّف'):'ابعت طلب إيقاف للمدير'}</button></div>${l.own?'':`<div class="note">مش بيتنفذ من الموقع. الطلب بيوصل للمدير يبلّغه للوكيل. المصدر: ${E(l.src||'')}</div>`}</div>`}).join(''):`<div class="note">مفيش حلقات متسجلة لسه.</div>`)},
- minutes(){const ks=Object.keys(state.meta).filter(k=>k.startsWith('meeting:'));
+ minutes(){const sb2=sub()==='decisions';
+  const tabs=`<div style="display:flex;gap:8px;margin-bottom:12px"><a class="badge ${sb2?'':'b-done'}" href="#minutes" style="text-decoration:none">🗓 المحاضر</a><a class="badge ${sb2?'b-done':''}" href="#minutes/decisions" style="text-decoration:none">✅ قرارات</a></div>`;
+  return tabs+(sb2?VIEWS.decisions():VIEWS.minutesList())},
+ decisions(){const D=(state.meta['decisions-log']||{}).value||{days:[]};const days=(D.days||[]).slice().sort((a,b)=>String(b.day).localeCompare(String(a.day)));
+  const WD=['الأحد','الاثنين','التلات','الأربع','الخميس','الجمعة','السبت'];
+  const dname=d=>{try{return WD[new Date(d+'T12:00:00').getDay()]+' '+d}catch(e){return d}};
+  const ST={done:['منفّذ','b-done'],wait:['مستني بهجت','b-wait'],blocked:['متعطل','b-block'],proposed:['مقترح','b-pause'],cancel:['لاغٍ','b-pause'],part:['جزئي','b-wait']};
+  let h=`<div class="note">قرارات الاجتماعات مجمّعة باليوم (الأحدث الأول): القرار، المالك، الموعد، الحالة. بتتحدّث بعد كل جلسة من تقرير وكيل الاجتماعات. القرارات اللي "مستني بهجت" بتتاخد عندك أنت بس، والدفع والنشر بيتأكدوا معاك في الشات.${D.updated?' <small>آخر تحديث: '+E(D.updated)+'</small>':''}</div>`;
+  if(!days.length)return h+`<div class="note">لسه مفيش قرارات متسجلة.</div>`;
+  h+=days.map(d=>{const it=d.items||[];
+   const body=it.length?it.map(x=>{const st=ST[x.status]||[x.status||'—','b-pause'];
+    return `<div class="card item"><p><b>${E(x.text)}</b></p><p><small>المالك: ${E(x.owner||'—')} · الموعد: ${E(x.due||'—')}${x.sess?' · '+E(x.sess):''}</small> <span class="badge ${st[1]}">${E(st[0])}</span>${x.stl?' <small>'+E(x.stl)+'</small>':''}</p></div>`}).join(''):`<div class="note">${E(d.note||'القائمة لسه مستنية من وكيل الاجتماعات.')}</div>`;
+   return `<div class="sec" style="margin-top:14px">📅 ${E(dname(d.day))}</div>`+body}).join('');
+  return h},
+ minutesList(){const ks=Object.keys(state.meta).filter(k=>k.startsWith('meeting:'));
   if(!ks.length)return `<div class="note">لسه مفيش محاضر محفوظة. أول محضر بيتخزن أول مرة التقارير تتجمع بعد الساعة ٩ الصبح (بتوقيت القاهرة).</div>`;
   const dayOf=(k,m)=>m.day||(k.slice(8).match(/^\d{4}-\d{2}-\d{2}/)||[''])[0];
   const ms=ks.map(k=>{const m=(state.meta[k]||{}).value||{};return{k,m,day:dayOf(k,m)}}).filter(x=>x.day);
