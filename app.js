@@ -178,7 +178,7 @@ const VIEWS={
    if((m.executed||[]).length)h+=`<div class="sec">اتنفذ</div>`+m.executed.map(x=>`<p>${TB(x)}</p>`).join('');
    if(m.real&&typeof m.real==='string')h+=`<div class="sec">الحالة الحقيقية وقتها</div><p>${TB(m.real)}</p>`;
    h+=`<div class="sec">الحالة دلوقتي</div><p>${TB(m.now||'-')}</p>`;
-   if(!(m.opinions||[]).length&&!(m.dialogue||[]).length)h+=`<div class="note">نص الجلسة الكامل عند وكيل الجلسات ولسه ما وصلش للصفحة.</div>`;
+   if(m.st!=='skip'&&!(m.opinions||[]).length&&!(m.dialogue||[]).length&&!(m.councilAdv||[]).length&&!m.real)h+=`<div class="note">نص الجلسة الكامل عند وكيل الجلسات ولسه ما وصلش للصفحة.</div>`;
    return h};
   const last=S[0];
   return `<div class="card" style="margin-bottom:14px;border-color:var(--gold)"><div class="btns"><button class="btn gold" onclick="window.MEETNOW()">🎙 اعمل اجتماع دلوقتي</button>${wait?' <span class="badge b-wait">طلبك قيد التنفيذ</span>':''}</div><p class="note" style="margin-top:8px">الزرار بيبعت طلب. الجلسة اللي بتتولد بتتكتب «جلسة محاكاة بالذكاء الاصطناعي» لأن الوكلاء بيتكلموا بتمثيل من تقاريرهم الفعلية، ومبتتحسبش شغل منجز. ${M.updated?'آخر تحديث: '+E(M.updated)+'.':''}</p></div>`+
@@ -386,7 +386,7 @@ async function voiceStart(){
   const out=new (window.AudioContext||window.webkitAudioContext)({sampleRate:24000});
   const ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token='+encodeURIComponent(j.token));
   VC={ws,mic,ac,out,t:0,q:[],buf:''};VC.pt=setInterval(voicePoll,5000);voicePoll();
-  ws.onopen=()=>{ws.send(JSON.stringify({setup:{model:'models/'+j.model,generationConfig:{responseModalities:['AUDIO']},systemInstruction:{parts:[{text:'انت قارئ صوتي بس، ذكاء اصطناعي. متردش من عندك على كلام المستخدم وفضّل ساكت. لما توصلك رسالة نصية تبدأ بـ اقرأ بالنص، اقراها بصوت واضح بالعامية المصرية بالنص بالظبط من غير أي إضافة. لو سألك حد قول إنك ذكاء اصطناعي والرد بييجي من المدير.'}]},inputAudioTranscription:{},outputAudioTranscription:{}}}))};
+  ws.onopen=()=>{ws.send(JSON.stringify({setup:{model:'models/'+j.model,generationConfig:{responseModalities:['AUDIO'],speechConfig:{languageCode:'ar-EG'}},systemInstruction:{parts:[{text:'انت قارئ صوتي بس، ذكاء اصطناعي. المستخدم بيتكلم عربي مصري بس، فأي نص ناسخه لازم يكون بالعربي. متردش من عندك على كلام المستخدم وفضّل ساكت. لما توصلك رسالة نصية تبدأ بـ اقرأ بالنص، اقراها بصوت واضح بالعامية المصرية بالنص بالظبط من غير أي إضافة. لو سألك حد قول إنك ذكاء اصطناعي والرد بييجي من المدير.'}]},inputAudioTranscription:{},outputAudioTranscription:{}}}))};
   ws.onmessage=async ev=>{let m;try{m=JSON.parse(ev.data instanceof Blob?await ev.data.text():ev.data)}catch(e){return}
    if(m.setupComplete){st('شغال. اتكلم، وبعدين استنى رد المدير (بياخد وقت).');const src=ac.createMediaStreamSource(mic);const pr=ac.createScriptProcessor(4096,1,1);pr.onaudioprocess=e=>{if(ws.readyState!==1||VC.reading)return;const f=e.inputBuffer.getChannelData(0),b=new Int16Array(f.length);for(let i=0;i<f.length;i++){b[i]=Math.max(-1,Math.min(1,f[i]))*32767}let s='',u=new Uint8Array(b.buffer);for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);ws.send(JSON.stringify({realtimeInput:{audio:{data:btoa(s),mimeType:'audio/pcm;rate=16000'}}}))};src.connect(pr);pr.connect(ac.destination);VC.pr=pr}
    const sc=m.serverContent;if(!sc)return;
@@ -401,8 +401,10 @@ async function voiceStart(){
  }catch(e){st('ماقدرتش أبدأ: '+(e.name==='NotAllowedError'?'الميكروفون اتمنع':e.message));voiceStop(true)}
 }
 
+function arOk(t){const L=(String(t).match(/[A-Za-z\u00C0-\u024F\u0600-\u06FF]/g)||[]).length;if(L<2)return false;const A=(String(t).match(/[\u0600-\u06FF]/g)||[]).length;return A/L>=0.6}
 async function voiceFlush(){if(!VC)return;const t=(VC.buf||'').trim();VC.buf='';if(t.length<2)return;
- const l=$('#mlog');l.textContent+='انت: '+t+'\n   ⏳ اتبعت للمدير، استنى الرد (بياخد وقت)\n';
+ const l=$('#mlog');if(!arOk(t)){l.textContent+='🎙 مش سامع كويس، اتكلم تاني بالعربي وبصوت أوضح (النص اللي طلع مش عربي فمبعتّوش).\n';const ms=$('#mst');if(ms)ms.textContent='مش سامع كويس، اتكلم تاني';return}
+ l.textContent+='انت: '+t+'\n   ⏳ اتبعت للمدير، استنى الرد (بياخد وقت)\n';
  const {error}=await sb.from('ops_commands').insert({kind:'message',ref:'voice',body:t,line:'رسالة صوتية (نص مُلتقط)'});
  if(error){l.textContent+='   ⚠ ماوصلش: '+error.message+'\n'}}
 async function voicePoll(){if(!VC)return;try{const {data}=await sb.from('ops_state').select('*').eq('key','voice_replies');
@@ -474,12 +476,12 @@ async function talkRecStart(cb){
   const ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token='+encodeURIComponent(j.token));
   const c={buf:'',pr:null,closed:false};
   const close=()=>{c.closed=true;try{c.pr&&c.pr.disconnect()}catch(e){}try{mic.getTracks().forEach(t=>t.stop())}catch(e){}try{ac.close()}catch(e){}try{ws.close()}catch(e){}};
-  ws.onopen=()=>{ws.send(JSON.stringify({setup:{model:'models/'+j.model,generationConfig:{responseModalities:['AUDIO']},systemInstruction:{parts:[{text:'انت ناسخ صوتي بس، ذكاء اصطناعي. متردش على أي كلام وفضّل ساكت تمامًا.'}]},inputAudioTranscription:{}}}))};
+  ws.onopen=()=>{ws.send(JSON.stringify({setup:{model:'models/'+j.model,generationConfig:{responseModalities:['AUDIO'],speechConfig:{languageCode:'ar-EG'}},systemInstruction:{parts:[{text:'انت ناسخ صوتي بس، ذكاء اصطناعي. المستخدم بيتكلم عربي مصري بس، فأي نص ناسخه لازم يكون بالعربي. متردش على أي كلام وفضّل ساكت تمامًا.'}]},inputAudioTranscription:{}}}))};
   ws.onmessage=async ev=>{let m;try{m=JSON.parse(ev.data instanceof Blob?await ev.data.text():ev.data)}catch(e){return}
    if(m.setupComplete){const src=ac.createMediaStreamSource(mic);const pr=ac.createScriptProcessor(4096,1,1);pr.onaudioprocess=e=>{if(ws.readyState!==1||c.stopping)return;const f=e.inputBuffer.getChannelData(0),b=new Int16Array(f.length);for(let i=0;i<f.length;i++){b[i]=Math.max(-1,Math.min(1,f[i]))*32767}let s='',u=new Uint8Array(b.buffer);for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);ws.send(JSON.stringify({realtimeInput:{audio:{data:btoa(s),mimeType:'audio/pcm;rate=16000'}}}))};src.connect(pr);pr.connect(ac.destination);c.pr=pr;cb('بيسجّل. اتكلم، ولما تخلص دوس "وقّف وابعت".')}
    const sc=m.serverContent;if(sc&&sc.inputTranscription)c.buf+=sc.inputTranscription.text};
   ws.onerror=()=>cb('حصل خطأ في الاتصال');
-  c.finish=async()=>{c.stopping=true;try{ws.send(JSON.stringify({realtimeInput:{audioStreamEnd:true}}))}catch(e){}await new Promise(r=>setTimeout(r,3000));const t=c.buf.trim();close();return t};
+  c.finish=async()=>{c.stopping=true;try{ws.send(JSON.stringify({realtimeInput:{audioStreamEnd:true}}))}catch(e){}await new Promise(r=>setTimeout(r,3000));let t=c.buf.trim();close();if(t&&!arOk(t)){c.rejected=true;t=''}return t};
   c.cancel=close;
   return c;
  }catch(e){cb('ماقدرتش أبدأ: '+(e.name==='NotAllowedError'?'الميكروفون اتمنع':e.message));return null}}
