@@ -15,7 +15,7 @@ TEAM_SVG.nada="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"
 const ALL=[MGR].concat(TEAM);
 const TABS=[
  ['today','النهارده','☀'],['approvals','موافقات','✔'],['board','مين بيعمل إيه','⇄'],['lines','خطوط الشغل','☰'],
- ['trade','التجارة','▣'],['orders','الأوردرات','📦'],['money','الفلوس','◎'],['commands','أوامر','⌘'],['escape','خطة الهروب','🛡'],['team','الفريق','👥'],['game','لعبة الشركة','🎮'],['minutes','المحاضر','🗓'],['history','التاريخ','📜'],['ideas','أفكار التطوير','💡'],['loops','الحلقات','∞'],['talk','كلّمني','🎙']];
+ ['trade','التجارة','▣'],['orders','الأوردرات','📦'],['money','الفلوس','◎'],['commands','أوامر','⌘'],['escape','خطة الهروب','🛡'],['team','الفريق','👥'],['game','لعبة الشركة','🎮'],['minutes','المحاضر','🗓'],['history','التاريخ','📜'],['plan','خطة الصبح','🗒'],['ideas','أفكار التطوير','💡'],['loops','الحلقات','∞'],['talk','كلّمني','🎙']];
 const ST={run:'شغال',wait:'مستني',block:'واقف',pause:'متوقف',done:'خلص',open:'مستني قرارك',approved:'اتوافق',rejected:'اترفض',help:'محتاج مساعدة',listed:'اتحط للمراجعة',waiting_price:'مستني سعرك',sent:'اتبعت',seen:'اتشاف',pending:'مستني',draft:'مسودة'};
 const badge=s=>`<span class="badge b-${E(s)}">${E(ST[s]||s||'-')}</span>`;
 const est=p=>p&&p.estimate?'<span class="est">تقديري</span>':'';
@@ -146,6 +146,14 @@ const VIEWS={
   if(!L.length)return `<div class="note">لسه مفيش أفكار متسجلة.</div>`;
   return ncard+`<div class="note">10 أفكار من فيديوهين (بهاء حنيش وهيرميس). الحالة مكتوبة من اللي اتبنى فعلًا في مركز القيادة بس. كل فكرة ليها بند في «موافقات»: موافقة = نبنيها، رفض = تتشال.${D.updated?' <small>آخر تحديث: '+E(D.updated)+'</small>':''}</div>`+L.map(x=>{const b=BS[x.st]||[x.st,'b-pause'];const d=dec(x.n);const ds=d?(DS[d.status]||[ST[d.status]||d.status,'b-pause']):null;
    return `<div class="card item" ${d&&d.status==='rejected'?'style="opacity:.55"':''}><p><b>${AR(x.n)}. ${E(x.t)}</b> <span class="badge ${b[1]}">${E(b[0])}</span>${ds?` <span class="badge ${ds[1]}">${E(ds[0])}</span>`:''}</p><p>${E(x.d)}</p><p><small>${E(x.note)}</small></p><p><small>المصدر: ${E(x.src)}</small></p></div>`}).join('')},
+ plan(){const T=meta('team')||{};const ag=T.agents||{};const today=new Date().toLocaleDateString('sv',{timeZone:'Africa/Cairo'});
+  const PA=meta('plan-approval')||{};const pc=state.cmds.filter(c=>c.ref==='plan-approve'&&c.line==='خطة اليوم').sort((x,y)=>String(y.created_at).localeCompare(String(x.created_at)))[0];const wait=pc&&pc.status==='sent';
+  const txt=v=>typeof v==='string'?v:(v&&v.t)||'';
+  let tot=0;
+  const rows=TEAM.map(a=>{const d=ag[a.k]||{};const td=(d.today||[]).map(txt).filter(Boolean);const nx=(d.next||[]).map(txt).filter(Boolean);const L=td.length?td:nx;const src=td.length?'خطة النهارده':'الخطوات الجاية من آخر تقرير';tot+=L.length;
+   return `<div class="card item"><p><b>${E(a.n)}</b> · <small>${E(a.r)}</small> <span class="badge b-pause">${E(d.at?('تقرير '+d.at):'لسه مفيش تقرير')}</span></p>${L.length?`<p><small>${E(src)}</small></p><ul>${L.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:`<p class="note">مفيش خطة متسجلة لحد دلوقتي.</p>`}</div>`}).join('');
+  const ok=PA.date===today;
+  return `<div class="card item"><p><b>🗒 اجتماع الصبح: خطة كل موظف في مكان واحد</b> ${ok?'<span class="badge b-done">اتوافق عليها '+E(PA.at||'')+'</span>':'<span class="badge b-wait">مستنية موافقتك</span>'}${wait?' <span class="badge b-wait">طلبك قيد التنفيذ</span>':''}</p><p>الخطة مأخوذة من تقارير الوكلاء الحقيقية بس (مفيش حاجة متألفة). موافقتك هنا بتسجّل إنك اطّلعت ووافقت على الخطة دي، لكن أي دفع أو نشر أو إرسال باسمك بيتأكد معاك في الشات الأول.</p><div class="btns"><button class="btn ok" onclick="window.PLAN()">وافق على الخطة كلها</button></div></div>`+rows},
  loops(){const D=(state.meta.loops||{}).value||{loops:[]};const L=D.loops||[];
   const lastCmd=id=>state.cmds.filter(c=>c.ref==='loop:'+id&&c.line==='حلقة').sort((x,y)=>String(y.created_at).localeCompare(String(x.created_at)))[0];
   return `<div class="note">الحلقات اللي شغالة فعلا بس، من سجل الوكلاء (مفيش حالة متألفة). الأزرار بتبعت أمر: الوكيل بينفذه في الدورة الجاية. حلقات الوكلاء التانيين بتتبعتلهم عن طريق المدير، والموقع نفسه مبينفذش حاجة. آخر تحديث للسجل: ${E(D.updated?fmtTime(D.updated):'لسه')}.</div>`+(L.length?L.map(l=>{const c=lastCmd(l.id);const st=l.status==='stop'?'متوقفة':'شغالة';return `<div class="card item"><div class="row"><h4>${E(l.name)}</h4><span class="badge">${st}</span></div><p>${E(l.does)}</p><div class="kv"><span>بتشتغل</span><b>${E(l.every)}</b></div>${l.once?'<div class="note">موعد مرة واحدة، مش حلقة متكررة</div>':''}<div class="kv"><span>المسؤول</span><b>${E(l.owner)}</b></div>${l.changed?`<div class="note">آخر تغيير ${E(l.changed)}</div>`:''}${c?`<div class="note">آخر أمر: ${E(c.body)} · ${fmtTime(c.created_at)} · ${badge(c.status)}${c.reply?'<br>'+E(c.reply):''}</div>`:''}<div class="btns"><button class="btn" onclick="send('command','loop:${E(l.id)}','${l.status==='stop'?'start':'stop'}','حلقة').then(()=>render())">${l.own?(l.status==='stop'?'شغّل':'وقّف'):'ابعت طلب إيقاف للمدير'}</button></div>${l.own?'':`<div class="note">مش بيتنفذ من الموقع. الطلب بيوصل للمدير يبلّغه للوكيل. المصدر: ${E(l.src||'')}</div>`}</div>`}).join(''):`<div class="note">مفيش حلقات متسجلة لسه.</div>`)},
@@ -392,6 +400,7 @@ function bindEsc(){
 }
 VIEWS._team0=VIEWS.team;VIEWS.team=function(){const h=VIEWS._team0();if(sub())return h;const C=(state.meta.council||{}).value;if(!C||!(C.advisors||[]).length)return h;
  return h+`<div class="sec">المجلس الاستشاري <span class="c">${AR(C.advisors.length)}</span></div><div class="note">${E(C.appointed||'')} · منفصل عن الوكلاء العشرة. ${E(C.label||'')}</div><div class="grid g2">`+C.advisors.map(x=>`<div class="card"><div class="row"><h4>مستشار ${E(x.role)}</h4><span class="est">AI</span></div><p>${E(x.scope||'')}</p><div class="note">آخر رأي (${E(C.date||'')}): ${E(x.opinion)}</div></div>`).join('')+'</div>'};
+window.PLAN=()=>send('message','plan-approve',new Date().toLocaleDateString('sv',{timeZone:'Africa/Cairo'}),'خطة اليوم');
 window.NTF=on=>send('message','notify',on?'on':'off','تنبيهات');
 function render(){if(VC&&route()!=='talk')voiceStop(true);const r=VIEWS[route()]?route():'today';const y=window.scrollY;$('#app').innerHTML=shell(VIEWS[r](),TITLES[r]);bind();bindEsc();window.scrollTo(0,y);if(r==='game')loadGame()}
 
