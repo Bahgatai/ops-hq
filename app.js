@@ -269,8 +269,26 @@ const VIEWS={
   <div class="note">لما تخلص مهمة دوس خلصت، ولو واقف في حاجة دوس محتاج مساعدة. تحب تدينا أمر جديد روح تبويب أوامر.</div>`},
  lines(){const l=byKind('line');
   return `<div class="grid g2">${l.map(i=>{const p=i.payload||{};return itemCard(i,(p.next?`<div class="kv"><span>الخطوة الجاية</span><b>${E(p.next)}</b></div>`:'')+(p.blocker?`<div class="kv"><span>واقف على</span><b>${E(p.blocker)}</b></div>`:''))}).join('')||'<div class="empty">لسه مفيش خطوط</div>'}</div>`},
+ jumia(){const F=(state.meta['jumia-feed']||{}).value||{};const P=F.products||[];
+  const ST={qc:['مراجعة جودة (QC)','b-wait'],review:['قيد المراجعة','b-wait'],approved:['مقبول','b-done'],live:['لايف','b-done'],rejected:['مرفوض','b-block'],draft:['مسودة','b-pause'],blocked:['واقف','b-block']};
+  const n=k=>P.filter(x=>x.status===k).length;
+  const sum=P.length?`<div class="kv"><span>إجمالي</span><b>${AR(P.length)}</b></div><div class="kv"><span>قيد المراجعة</span><b>${AR(n('qc')+n('review'))}</b></div><div class="kv"><span>مقبول</span><b>${AR(n('approved'))}</b></div><div class="kv"><span>لايف</span><b>${AR(n('live'))}</b></div><div class="kv"><span>مرفوض</span><b>${AR(n('rejected'))}</b></div>`:'';
+  const dash=v=>(v==null||v==='')?'<span class="note">لسه مش متاح</span>':E(String(v));
+  const card=x=>{const st=ST[x.status]||[x.status||'—','b-pause'];
+   return `<div class="card item"><div class="row"><h4>${E(x.name||x.sku||'منتج')}</h4><span class="badge ${st[1]}">${E(st[0])}</span></div>
+   <div class="kv"><span>السعر</span><b>${x.price!=null&&x.price!==''?money(x.price)+(x.est?' (تقديري)':''):dash()}</b></div>
+   <div class="kv"><span>الوزن</span><b>${dash(x.weight)}</b></div>
+   <div class="kv"><span>مصدر الوزن</span><b>${dash(x.weight_source)}</b></div>
+   <div class="kv"><span>المخزون</span><b>${dash(x.stock)}</b></div>
+   <div class="kv"><span>الصور</span><b>${dash(x.images)}</b></div>
+   <div class="kv"><span>الإعلانات</span><b>${dash(x.ads)}</b></div>
+   ${x.note?`<p>${E(x.note)}</p>`:''}${x.link?`<div class="btns"><a class="btn" href="${E(x.link)}" target="_blank" rel="noopener">افتح على Jumia</a></div>`:''}</div>`};
+  return `<div class="sec">🛒 منتجات Jumia <span class="c">${AR(P.length)}</span></div>
+  <div class="note" style="margin:0 0 10px">${F.updated?'آخر تحديث من وكيل Jumia: '+E(F.updated)+'. ':''}${E(F.summary||'')} الحالة والأسعار من تقارير الوكيل، وأي إعلان أو إنفاق لسه "مقترح" لحد موافقتك.</div>
+  ${sum?`<div class="card">${sum}</div>`:''}
+  <div class="grid g3">${P.map(card).join('')||'<div class="empty">مستني قايمة المنتجات من وكيل Jumia (بتتحدث مع كل جولة).</div>'}</div>`},
  trade(){const pr=byKind('product');
-  return `<div class="note" style="margin:0 0 14px">الأرباح كلها تقديرية لحد ما يجي أوردر حقيقي. الأسعار والتكلفة من تقارير الفريق.</div>
+  return VIEWS.jumia()+`<div class="sec">منتجات تانية</div>`+`<div class="note" style="margin:0 0 14px">الأرباح كلها تقديرية لحد ما يجي أوردر حقيقي. الأسعار والتكلفة من تقارير الفريق.</div>
   <div class="grid g3">${pr.map(i=>{const p=i.payload||{};return itemCard(i,['cost','price','commission','profit'].map(k=>p[k]!=null&&p[k]!==''?`<div class="kv"><span>${{cost:'التكلفة',price:'سعر البيع',commission:'عمولة المنصة',profit:'ربح الوحدة'}[k]}</span><b>${k==='commission'?E(p[k]):money(p[k])}${k==='profit'?est({estimate:1}):''}</b></div>`:'').join('')+(p.platform?`<div class="kv"><span>المنصة</span><b>${E(p.platform)}</b></div>`:''))}).join('')||'<div class="empty">لسه مفيش منتجات</div>'}</div>`},
  orders(){const o=byKind('order');
   return `<div class="grid g2">${o.map(i=>{const p=i.payload||{};return itemCard(i,(p.amount?`<div class="kv"><span>القيمة</span><b>${money(p.amount)}</b></div>`:'')+(p.ref?`<div class="kv"><span>رقم الأوردر</span><b>${E(p.ref)}</b></div>`:''))}).join('')||'<div class="empty">لسه مفيش أوردرات</div>'}</div>`},
