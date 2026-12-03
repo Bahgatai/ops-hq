@@ -142,7 +142,7 @@ const VIEWS={
   const dec=n=>state.items.find(i=>i.key==='d-r-idea-'+n);
   const DS={open:['مستني قرارك','b-wait'],approved:['اتوافق: هنبنيه','b-done'],rejected:['اترفض: يتشال من الخطة','b-block']};
   if(!L.length)return `<div class="note">لسه مفيش أفكار متسجلة.</div>`;
-  return `<div class="note">10 أفكار من فيديوهين (بهاء حنيش وHermes). الحالة مكتوبة من اللي اتبنى فعلًا في مركز القيادة بس. كل فكرة ليها بند في «موافقات»: موافقة = نبنيها، رفض = تتشال.${D.updated?' <small>آخر تحديث: '+E(D.updated)+'</small>':''}</div>`+L.map(x=>{const b=BS[x.st]||[x.st,'b-pause'];const d=dec(x.n);const ds=d?(DS[d.status]||[ST[d.status]||d.status,'b-pause']):null;
+  return `<div class="note">10 أفكار من فيديوهين (بهاء حنيش وهيرميس). الحالة مكتوبة من اللي اتبنى فعلًا في مركز القيادة بس. كل فكرة ليها بند في «موافقات»: موافقة = نبنيها، رفض = تتشال.${D.updated?' <small>آخر تحديث: '+E(D.updated)+'</small>':''}</div>`+L.map(x=>{const b=BS[x.st]||[x.st,'b-pause'];const d=dec(x.n);const ds=d?(DS[d.status]||[ST[d.status]||d.status,'b-pause']):null;
    return `<div class="card item" ${d&&d.status==='rejected'?'style="opacity:.55"':''}><p><b>${AR(x.n)}. ${E(x.t)}</b> <span class="badge ${b[1]}">${E(b[0])}</span>${ds?` <span class="badge ${ds[1]}">${E(ds[0])}</span>`:''}</p><p>${E(x.d)}</p><p><small>${E(x.note)}</small></p><p><small>المصدر: ${E(x.src)}</small></p></div>`}).join('')},
  loops(){const D=(state.meta.loops||{}).value||{loops:[]};const L=D.loops||[];
   const lastCmd=id=>state.cmds.filter(c=>c.ref==='loop:'+id&&c.line==='حلقة').sort((x,y)=>String(y.created_at).localeCompare(String(x.created_at)))[0];
