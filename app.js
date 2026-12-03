@@ -276,12 +276,16 @@ const VIEWS={
   return `<div class="hero"><div><h2>خطة الهروب</h2><p>لو بعتّ «اهرب» ننفّذ الخطة دي. افتح كل حساب بالترتيب وعلّم كل خطوة بعد ما تخلصها. الباسوردات مش متخزنة هنا خالص.</p><p class="note">بعد ما تغيّر باسورد حساب، قولنا عشان نحدّث الخزنة برابط آمن، من غير ما تكتبه في الشات. العلامات بتتحفظ في المتصفح ده بس.</p></div></div>
   <div class="goal"><div class="bar"><i style="width:${tot?dn/tot*100:0}%"></i></div><div class="nums"><span><b>${AR(dn)}</b> من ${AR(tot)} خطوة خلصت</span></div></div>${blocks||'<div class="empty">القائمة لسه بتتحمل</div>'}`},
 
+ blockedHtml(){const B=meta('blocked-on-you')||{items:[],resolved:[]};const rs=(B.resolved||[]).map(r=>r.k);
+  const its=(B.items||[]).filter(i=>!rs.includes(i.k)&&!(i.dec&&cmdFor(i.dec,['approval','reject'])));
+  const pend=k=>state.cmds.some(c=>c.ref==='blocked-done'&&c.body===k&&c.status==='sent');
+  return `<div class="sec">📌 واقف عليك <span class="c">${AR(its.length)}</span></div><div class="note">كل بند هنا محتاج منك إنت شخصيا. افتح البند وهتلاقي الخطوات بالترتيب. الأوقات «تقديري». لما تخلص بند دوس «خلصتها» وهيتشال. بند القرار بيتشال لوحده لما تقرر في موافقات.</div>`+(its.map(i=>`<details class="card item" style="border-color:var(--gold)"><summary style="cursor:pointer"><b>${E(i.t)}</b> <span class="badge b-wait">${E(i.time||'')}</span>${pend(i.k)?' <span class="badge b-wait">قيد الشطب</span>':''}</summary><p style="margin-top:8px"><small>ليه واقف عليك:</small><br>${E(i.why||'')}</p><p><small>الخطوات:</small></p><ol class="steps">${(i.steps||[]).map(x=>`<li>${E(x)}</li>`).join('')}</ol><p class="note">المسؤول عن الجاي بعدك: ${E(i.owner||'')}</p><div class="btns">${i.link?`<a class="btn" target="_blank" rel="noopener" href="${E(i.link)}">افتح الرابط</a>`:''}<button class="btn ok" onclick="window.BLK('${E(i.k)}')">خلصتها</button></div></details>`).join('')||'<div class="empty">مفيش حاجة واقفة عليك دلوقتي.</div>')},
  today(){
   const dec=byKind('decision').filter(d=>d.status==='open'&&!cmdFor(d.key,['approval','reject']));
   const mine=byKind('task_him').filter(t=>t.status==='open'&&!cmdFor(t.key,['task_done','task_help']));
   const run=byKind('task_us').filter(t=>['run','wait'].includes(t.status));
   const lines=byKind('line');
-  return `<div class="hero"><div><h2>ماكينة المليون</h2><p>هنا كل حاجة قدامك: اللي مستني قرارك، اللي إنت عليك، واللي إحنا شغالين فيه. اتكلم معانا من تبويب أوامر.</p><div class="btns"><a class="btn gold" href="#motivate" onclick="setTimeout(()=>window.MOTGO(),50)">🔥 حفّز الشركة</a></div>${goalBlock()}</div>${LAMP}</div>
+  return VIEWS.blockedHtml()+`<div class="hero"><div><h2>ماكينة المليون</h2><p>هنا كل حاجة قدامك: اللي مستني قرارك، اللي إنت عليك، واللي إحنا شغالين فيه. اتكلم معانا من تبويب أوامر.</p><div class="btns"><a class="btn gold" href="#motivate" onclick="setTimeout(()=>window.MOTGO(),50)">🔥 حفّز الشركة</a></div>${goalBlock()}</div>${LAMP}</div>
   <div class="grid g4 k"><div class="card kpi"><div class="v">${AR(dec.length)}</div><div class="l">قرارات مستنياك</div></div><div class="card kpi"><div class="v">${AR(mine.length)}</div><div class="l">مهام عليك</div></div><div class="card kpi"><div class="v">${AR(run.length)}</div><div class="l">شغال دلوقتي</div></div><div class="card kpi"><div class="v">${AR(lines.length)}</div><div class="l">خطوط شغل</div></div></div>
   ${viz()}<div class="sec">مستني موافقتك <span class="c">${AR(dec.length)}</span></div>
   <div class="grid g2">${dec.map(decisionCard).join('')||'<div class="empty">مفيش قرارات واقفة عليك دلوقتي</div>'}</div>
@@ -422,6 +426,7 @@ VIEWS._team0=VIEWS.team;VIEWS.team=function(){const h=VIEWS._team0();if(sub())re
 window.PLAN=()=>send('message','plan-approve',new Date().toLocaleDateString('sv',{timeZone:'Africa/Cairo'}),'خطة اليوم');
 let MOT={n:0,t:null};
 window.MOTGO=()=>{MOT.n=1;clearInterval(MOT.t);const tot=((meta('motivate-session')||{}).lines||[]).length+2;MOT.t=setInterval(()=>{if(route()!=='motivate'){clearInterval(MOT.t);return}MOT.n++;render();if(MOT.n>=tot)clearInterval(MOT.t)},3500);render()};
+window.BLK=k=>send('message','blocked-done',k,'واقف عليك');
 window.NTF=on=>send('message','notify',on?'on':'off','تنبيهات');
 window.IMP=()=>send('message','improve10',new Date().toLocaleString('sv',{timeZone:'Africa/Cairo'}),'تحسينات');
 function render(){if(VC&&route()!=='talk')voiceStop(true);const r=VIEWS[route()]?route():'today';const y=window.scrollY;$('#app').innerHTML=shell(VIEWS[r](),TITLES[r]);bind();bindEsc();window.scrollTo(0,y);if(r==='game')loadGame()}
