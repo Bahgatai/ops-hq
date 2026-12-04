@@ -179,6 +179,7 @@ const VIEWS={
    if((m.dialogue||[]).length)h+=`<div class="sec">الحوار (جلسة محاكاة بالذكاء الاصطناعي، تمثيل مش كلام حقيقي)</div>`+lines(m.dialogue);
    if((m.opinions||[]).length)h+=`<div class="sec">آراء الأعضاء (جلسة محاكاة بالذكاء الاصطناعي، تمثيل)</div>`+lines(m.opinions);
    if((m.councilAdv||[]).length)h+=`<div class="sec">آراء المجلس الاستشاري (محاكاة AI)</div>`+lines(m.councilAdv);
+   if((m.scenarios||[]).length)h+=`<div class="sec">السيناريوهات (محاكاة AI)</div>`+m.scenarios.map(x=>`<p>${TB(x)}</p>`).join('');
    if(m.decisions)h+=`<div class="sec">القرارات</div><p>${TB(m.decisions)}</p>`;
    if(m.actions)h+=`<div class="sec">الإجراءات</div><p>${TB(m.actions)}</p>`;
    if((m.proposed||[]).length)h+=`<div class="sec">قرارات مقترحة (لم تُنفذ)</div>`+m.proposed.map(p=>`<p>${TB(p.text)}${p.owner?'<br><small>المالك: '+E(p.owner)+'</small>':''}</p>`).join('');
