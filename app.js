@@ -524,4 +524,5 @@ stars();
 (async()=>{const {data}=await sb.auth.getSession();
  if(data.session&&(data.session.user.email||'').toLowerCase()===OWNER){state.session=data.session;start()}
  else{if(data.session)await sb.auth.signOut();loginView()}})();
+;(function(){var o=VIEWS.meetings;VIEWS.meetings=function(){var h=o.apply(this,arguments);var M=(state.meta&&state.meta.mirsa&&state.meta.mirsa.value)||null;if(!M||!M.title)return h;var b='<div class="sec">🏛 '+E(M.title)+'</div><div class="card item">';if(M.sub)b+='<p class="note">'+E(M.sub)+'</p>';if(M.warn)b+='<p>'+TB(M.warn)+'</p>';(M.sections||[]).forEach(function(sc){b+='<div class="sec">'+E(sc.h)+'</div>';(sc.items||[]).forEach(function(x){b+='<p>'+TB(x)+'</p>'})});if(M.footer)b+='<p class="note">'+TB(M.footer)+'</p>';b+='</div>';var k=h.indexOf('كل الجلسات');if(k>-1){var j=h.lastIndexOf('<div class="sec">',k);if(j>-1)h=h.slice(0,j)+b+h.slice(j);else h+=b}else h+=b;return h};})();
 })();
