@@ -175,7 +175,7 @@ const VIEWS={
   const lines=(L,sim)=>L.map(x=>{const w=Array.isArray(x)?x[0]:(x.who||x.role||'');const t=Array.isArray(x)?x[1]:(x.text||'');const to=(!Array.isArray(x)&&x.to)?' ← '+E(x.to):'';return `<p><b>${E(w)}</b>${to}<br>${TB(t)}</p>`}).join('');
   const body=m=>{let h='';
    h+=`<p><small>${E(dn(m.day))}${m.time?' · '+E(m.time):''}</small> <span class="badge ${(SB[m.st]||['','b-pause'])[1]}">${E((SB[m.st]||[m.st])[0])}</span> <span class="badge b-pause">محاكاة AI</span></p>`;
-   if(m.agenda)h+=`<div class="sec">الموضوع</div><p>${TB(m.agenda)}</p>`;
+   if(m.topic)h+=`<div class="sec">الموضوع</div><p>${TB(m.topic)}</p>`;
    if((m.dialogue||[]).length)h+=`<div class="sec">الحوار (جلسة محاكاة بالذكاء الاصطناعي، تمثيل مش كلام حقيقي)</div>`+lines(m.dialogue);
    if((m.opinions||[]).length)h+=`<div class="sec">آراء الأعضاء (جلسة محاكاة بالذكاء الاصطناعي، تمثيل)</div>`+lines(m.opinions);
    if((m.councilAdv||[]).length)h+=`<div class="sec">آراء المجلس الاستشاري (محاكاة AI)</div>`+lines(m.councilAdv);
