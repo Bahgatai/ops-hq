@@ -2,7 +2,7 @@
 (function(){
   var SB_URL='https://vdfjwqpupnvplnszenfn.supabase.co';
   var SB_KEY='sb_publishable_XJAjrirx-qzebMEdhkV51w_eX3LBlwG';
-  var MATCH=[{k:'itida',m:'Impact Hackathon'},{k:'cxc',m:'CXC 2027'}];
+  var MATCH=[{k:'itida-impact-proposal',m:'Impact Hackathon'},{k:'cxc-2027',m:'CXC 2027'}];
   var row=null, tries=0, timer=null;
   function txt(v){return String(v==null?'':v);}
   function copyText(s,btn){
@@ -46,7 +46,7 @@
     var its=items();if(!its.length)return;
     for(var i=0;i<MATCH.length;i++){
       var m=MATCH[i],it=null;
-      for(var j=0;j<its.length;j++){if(its[j]&&txt(its[j].k).indexOf(m.k)>-1){it=its[j];break;}}
+      for(var j=0;j<its.length;j++){if(its[j]&&txt(its[j].k)===m.k){it=its[j];break;}}
       if(!it||!txt(it.paste))continue;
       for(var d=0;d<dets.length;d++){
         var el=dets[d];
