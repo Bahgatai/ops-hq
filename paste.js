@@ -3,7 +3,7 @@
   var SB_URL='https://vdfjwqpupnvplnszenfn.supabase.co';
   var SB_KEY='sb_publishable_XJAjrirx-qzebMEdhkV51w_eX3LBlwG';
   var MATCH=[{k:'itida',m:'Impact Hackathon'},{k:'cxc',m:'CXC 2027'}];
-  var sb=null, row=null, tries=0, timer=null;
+  var row=null, tries=0, timer=null;
   function txt(v){return String(v==null?'':v);}
   function copyText(s,btn){
     var done=function(ok){var o=btn.textContent;btn.textContent=ok?'اتنسخ ✓':'مقدرتش أنسخ';setTimeout(function(){btn.textContent=o;},1800);};
@@ -36,8 +36,8 @@
     return wrap;
   }
   function items(){
-    if(!row||!row.value||!row.value.items)return [];
-    return row.value.items;
+    if(!row||!row.items)return [];
+    return row.items;
   }
   function render(){
     var app=document.getElementById('app');if(!app)return;
@@ -63,14 +63,16 @@
     }
   }
   function load(){
+    if(row)return;
     try{
-      if(!sb){sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ops-hq-auth'}});}
-      sb.from('ops_state').select('*').eq('key','blocked-on-you').then(function(r){
-        if(r&&r.data&&r.data.length){row=r.data[0];render();}
-        else if(tries++<6){setTimeout(load,2500);}
-      },function(){if(tries++<6){setTimeout(load,2500);}});
-    }catch(e){if(tries++<6){setTimeout(load,2500);}}
+      var c=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ops-hq-auth'}});
+      c.from('ops_state').select('key,value').eq('key','blocked-on-you').then(function(r){
+        if(r&&r.data&&r.data.length&&r.data[0]&&r.data[0].value){row=r.data[0].value;render();}
+        else{retry();}
+      },function(){retry();});
+    }catch(e){retry();}
   }
+  function retry(){if(tries++<240){setTimeout(load,5000);}}
   function kick(){clearTimeout(timer);timer=setTimeout(render,400);}
   function start(){
     load();
