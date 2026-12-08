@@ -25,6 +25,7 @@ const TABS=[
  ['trade','التجارة','▣'],['orders','الأوردرات','📦'],['money','الفلوس','◎'],['commands','أوامر','⌘'],['escape','خطة الهروب','🛡'],['team','الفريق','👥'],['meetings','الاجتماعات','🎙'],['motivate','حفّز الشركة','🔥'],['projects','المشاريع','🗂'],['game','لعبة الشركة','🎮'],['minutes','المحاضر','🗓'],['history','التاريخ','📜'],['plan','خطة الصبح','🗒'],['ideas','أفكار التطوير','💡'],['loops','الحلقات','∞'],['talk','كلّمني','🎙']];
 const ST={run:'شغال',wait:'مستني',block:'واقف',pause:'متوقف',done:'خلص',open:'مستني قرارك',approved:'اتوافق',rejected:'اترفض',help:'محتاج مساعدة',listed:'اتحط للمراجعة',waiting_price:'مستني سعرك',sent:'اتبعت',seen:'اتشاف',pending:'مستني',draft:'مسودة'};
 const badge=s=>`<span class="badge b-${E(s)}">${E(ST[s]||s||'-')}</span>`;
+function adate(s){if(!s)return '';const M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];const p=String(s).split('-');if(p.length<3)return '';return (+p[2])+' '+M[(+p[1])-1]}
 const est=p=>p&&p.estimate?'<span class="est">تقديري</span>':'';
 const money=n=>n==null||n===''?'-':AR(n)+' جنيه';
 function stars(){const s=$('#stars');let h='';for(let i=0;i<46;i++)h+=`<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${(Math.random()*4).toFixed(1)}s"></i>`;s.innerHTML=h}
@@ -160,7 +161,7 @@ const VIEWS={
   const txt=v=>typeof v==='string'?v:(v&&v.t)||'';
   let tot=0;
   const rows=TEAM.map(a=>{const d=ag[a.k]||{};const td=(d.today||[]).map(txt).filter(Boolean);const nx=(d.next||[]).map(txt).filter(Boolean);const L=td.length?td:nx;const src=td.length?'من قايمة "النهارده" في تقرير الوكيل (ممكن تكون قديمة، شوف وقت التقرير)':'الخطوات الجاية من آخر تقرير';tot+=L.length;
-   return `<div class="card item"><p><b>${E(a.n)}</b> · <small>${E(a.r)}</small> <span class="badge b-pause">${E(d.at?('تقرير '+d.at):'لسه مفيش تقرير')}</span></p>${L.length?`<p><small>${E(src)}</small></p><ul>${L.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:`<p class="note">مفيش خطة متسجلة لحد دلوقتي.</p>`}</div>`}).join('');
+   return `<div class="card item"><p><b>${E(a.n)}</b> · <small>${E(a.r)}</small> <span class="badge b-pause">${E(d.at?('تقرير '+(d.at_date?adate(d.at_date)+' ':'')+d.at):'لسه مفيش تقرير')}</span></p>${L.length?`<p><small>${E(src)}</small></p><ul>${L.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:`<p class="note">مفيش خطة متسجلة لحد دلوقتي.</p>`}</div>`}).join('');
   const ok=PA.date===today;const PR=T.priorities;const prc=PR&&PR.items?`<div class="card item"><p><b>🎯 اللي واقف على بهجت (${E(PR.day||'')})</b></p><p class="note">${E(PR.note||'')}</p><ol>${PR.items.map(x=>`<li>${E(x)}</li>`).join('')}</ol></div>`:'';
   return prc+`<div class="card item"><p><b>🗒 اجتماع الصبح: خطة كل موظف في مكان واحد</b> ${ok?'<span class="badge b-done">اتوافق عليها '+E(PA.at||'')+'</span>':'<span class="badge b-wait">مستنية موافقتك</span>'}${wait?' <span class="badge b-wait">طلبك قيد التنفيذ</span>':''}</p><p>الخطة مأخوذة من تقارير الوكلاء الحقيقية بس (مفيش حاجة متألفة). موافقتك هنا بتسجّل إنك اطّلعت ووافقت على الخطة دي، لكن أي دفع أو نشر أو إرسال باسمك بيتأكد معاك في الشات الأول.</p><div class="btns"><button class="btn ok" onclick="window.PLAN()">وافق على الخطة كلها</button></div></div>`+rows},
  loops(){const D=(state.meta.loops||{}).value||{loops:[]};const L=D.loops||[];
@@ -227,7 +228,7 @@ const VIEWS={
    h+=`<div class="sec">اتنفذ</div>`+((m.executed||[]).length?m.executed.map(x=>`<p>${E(x)}</p>`).join(''):'<p>لا شيء.</p>');
    return h};
   const realBody=m=>{const ag=m.agents||{};let h=mtgSec(m);
-   if(Object.keys(ag).length)h+=`<div class="sec">تقارير الوكلاء</div>`+Object.keys(ag).map(n=>{const x=ag[n]||{};const nm=((TEAM.find(t=>t.k===n)||{}).n)||n;return `<p><b>${E(nm)}</b> <small>${x.at?'(تقرير '+E(x.at)+')':''}</small><br>${E(x.now||'مفيش تقرير')}<br><small>${(x.today&&x.today.length)?'ناتج النهاردة: '+E(x.today.join('، ')):'مفيش ناتج النهاردة'}</small>${x.next&&x.next[0]?'<br><small>الجاي: '+E(x.next[0])+'</small>':''}</p>`}).join('');
+   if(Object.keys(ag).length)h+=`<div class="sec">تقارير الوكلاء</div>`+Object.keys(ag).map(n=>{const x=ag[n]||{};const nm=((TEAM.find(t=>t.k===n)||{}).n)||n;return `<p><b>${E(nm)}</b> <small>${x.at?'(تقرير '+(x.at_date?E(adate(x.at_date))+' ':'')+E(x.at)+')':''}</small><br>${E(x.now||'مفيش تقرير')}<br><small>${(x.today&&x.today.length)?'ناتج النهاردة: '+E(x.today.join('، ')):'مفيش ناتج النهاردة'}</small>${x.next&&x.next[0]?'<br><small>الجاي: '+E(x.next[0])+'</small>':''}</p>`}).join('');
    return h};
   const daySum=dm=>{const sims=dm.filter(x=>isSim(x.m));const real=dm.find(x=>!isSim(x.m));
    const parts=[];
