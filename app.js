@@ -526,7 +526,6 @@ stars();
  if(data.session&&(data.session.user.email||'').toLowerCase()===OWNER){state.session=data.session;start()}
  else{if(data.session)await sb.auth.signOut();loginView()}})();
 ;(function(){var o=VIEWS.meetings;VIEWS.meetings=function(){var h=o.apply(this,arguments);var M=(state.meta&&state.meta.mirsa&&state.meta.mirsa.value)||null;if(!M||!M.title)return h;var b='<div class="sec">🏛 '+E(M.title)+'</div><div class="card item">';if(M.sub)b+='<p class="note">'+E(M.sub)+'</p>';if(M.warn)b+='<p>'+TB(M.warn)+'</p>';(M.sections||[]).forEach(function(sc){b+='<div class="sec">'+E(sc.h)+'</div>';(sc.items||[]).forEach(function(x){b+='<p>'+TB(x)+'</p>'})});if(M.footer)b+='<p class="note">'+TB(M.footer)+'</p>';b+='</div>';var k=h.indexOf('كل الجلسات');if(k>-1){var j=h.lastIndexOf('<div class="sec">',k);if(j>-1)h=h.slice(0,j)+b+h.slice(j);else h+=b}else h+=b;return h};})();
-})();
 
 // ===== المجلس الاستشاري: بانر + عدّاد + صفحة قرارات المجلس (البيانات من meta('council-mode') و meta('council-log')) =====
 function councilMode(){const m=meta('council-mode')||{};let u=null;try{u=m.until?new Date(m.until):null}catch(e){u=null}
@@ -576,3 +575,6 @@ function councilView(){const c=councilMode();const L=meta('council-log')||{};con
   ${i.status!=='reverted'?`<div class="btns" style="margin-top:8px"><button class="btn" data-rv="${E(i.id||'')}" data-rvt="${E(i.decision||i.t||'')}">رجّعه</button></div>`:''}</div>`}).join('')
   :`<div class="note">لسه مفيش قرارات مسجلة في المدة دي.</div>`;
  return head+list}
+
+})();
+
