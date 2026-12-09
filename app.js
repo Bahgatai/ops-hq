@@ -554,8 +554,11 @@ function cdStart(){clearInterval(window.__cdT);
   const ok=await confirmBox('ترجيع القرار','هيتبعت طلب رجوع القرار للمجلس وهيتنفذ في أول دورة. القرار: '+t,'رجّعه');
   if(ok)await send('council-revert',id,t)})}}
 function bahgatOnly(i){try{const t=JSON.stringify(i||{});
- if(i&&(i.amount||i.money||i.pay||i.payment))return true;
- return /(دفع|شراء|اشتراك|فلوس|جنيه|دولار|رسالة|إرسال|نشر|إعلان|توقيع|عقد|حذف|مفيش رجوع|مش قابل للرجوع|ترخيص)/.test(t)}catch(e){return false}}
+ const money=/(دفع|شراء|اشتراك|فاتورة|رسوم|جنيه|دولار|توقيع|عقد|التزام مالي|مفيش رجوع|مش قابل للرجوع|ترخيص|حذف)/.test(t)||!!(i&&(i.amount||i.money||i.pay||i.payment));
+ const comp=/(مسابقة|مسابقات|هاكاثون|hackathon|CXC|ITIDA|إيتيدا|جائزة|منحة|منح|تمويل|grant|مكسب|منصات بديلة)/i.test(t);
+ if(comp&&!money)return false;
+ if(money)return true;
+ return /(رسالة|إرسال|نشر|إعلان)/.test(t)}catch(e){return false}}
 function councilView(){const c=councilMode();const L=meta('council-log')||{};const its=Array.isArray(L.items)?L.items:[];
  const st=x=>x==='executed'?['منفّذ','#0b7a4b','#e6f4ec']:x==='reverted'?['اترجع','#5f6368','#f1f3f4']:['متوقف','#b3261e','#fdecea'];
  const rvd=id=>state.cmds.some(x=>x.ref===id&&x.kind==='council-revert'&&x.status==='sent');
