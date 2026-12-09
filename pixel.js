@@ -67,8 +67,8 @@ function mount(){
  const goal=meta('goal')||{target:1000000,earned:0};
  const nDec=()=>byKind('decision').filter(d=>d.status==='open').length;
  const nHim=()=>byKind('task_him').filter(x=>x.status!=='done').length;
- const MS=()=>{const L=lines();const live=L.filter(l=>l.status==='run'||l.status==='done'||l.status==='approved').length;return [['مكتب شغال','تقارير الوكلاء متسجلة',Object.keys(AG).filter(k=>AG[k]&&AG[k].now).length>0],['خطوط شغالة','١٠ خطوط شغالة أو أكتر',live>=10],['أول أوردر حقيقي','أوردر حالته خلص (عينة الدروب مش بتتحسب)',byKind('order').some(o=>o.status==='done')],['أول دخل فعلي','دخل مسجل أكبر من صفر',(goal.earned||0)>0],['١٠٠ ألف جنيه','دخل فعلي ١٠٠ ألف',(goal.earned||0)>=1e5],['الهدف','المليون وصل',(goal.earned||0)>=goal.target]]};
- const lvl=()=>{const m=MS();let l=0;while(l<m.length&&m[l][2])l++;return l};
+ const MS=()=>{const e=Math.max(0,Number(goal.earned)||0);return [['أول دخل فعلي','أول جنيه دخل فعلي مسجل',e>0],['ألف جنيه','دخل فعلي ١٠٠٠ جنيه',e>=1000],['١٠ آلاف جنيه','دخل فعلي ١٠ آلاف جنيه',e>=1e4],['١٠٠ ألف جنيه','دخل فعلي ١٠٠ ألف جنيه',e>=1e5],['٢٥٠ ألف جنيه','دخل فعلي ٢٥٠ ألف جنيه',e>=25e4],['الهدف','المليون وصل',e>=goal.target]]};
+ const lvl=()=>{if(!(Math.max(0,Number(goal.earned)||0)>0))return 0;const m=MS();let l=0;while(l<m.length&&m[l][2])l++;return l};
  const QS=()=>{const q=[];byKind('decision').filter(d=>d.status==='open').slice(0,12).forEach(d=>q.push({k:'قرار مستنيك',t:d.title,ico:'✔',room:'approvals',key:'dec:'+d.key}));
   byKind('task_him').filter(x=>x.status!=='done').forEach(x=>q.push({k:'مهمة عليك',t:x.title,ico:'📌',room:'hub',key:'board'}));
   lines().filter(l=>l.status==='block').forEach(l=>{const p=l.payload||{};q.push({k:'أزمة: خط واقف',t:l.title+(p.blocker?' | '+pstr(p.blocker):''),ico:'⛔',room:'lines',key:'line:'+l.key})});
@@ -100,7 +100,7 @@ function mount(){
   return closeBtn+'<h3>محضر '+E(day)+'</h3><small>اتجمّع '+E(m.made_at||'')+' من تقارير الوكلاء الفعلية (الاجتماع نفسه تمثيل).</small><ul>'+Object.keys(ag).map(k=>'<li><b>'+E(nameOf(k))+':</b> '+E(ag[k].now||'مفيش تقرير')+(ag[k].next&&ag[k].next[0]?' <small>← الجاي: '+E(ag[k].next[0])+'</small>':'')+'</li>').join('')+'</ul>'+(m.note?'<small>'+E(m.note)+'</small>':'')+(()=>{const S=meta('motivate-session');if(!S||!(S.lines||[]).length)return '';return '<hr><b>🔥 اجتماع تحفيزي (جلسة محاكاة بالذكاء الاصطناعي، تمثيل)</b><ul>'+S.lines.map(l=>'<li><b>'+E(nameOf(l.k))+':</b> '+E(l.t)+'</li>').join('')+'</ul><small>'+E(S.close||'')+'</small>'})()};
  const qHtml=()=>{const q=QS(),g={};q.forEach((x,i)=>{(g[x.k.startsWith('الجاي')?'الجاي عند الوكلاء':x.k]=g[x.k.startsWith('الجاي')?'الجاي عند الوكلاء':x.k]||[]).push(i)});
   return closeBtn+'<h3>المهام الحقيقية ('+AR(q.length)+')</h3><small>كلها من بيانات مركز القيادة. المهمة بتتقفل لما حالتها تتغير هناك، مش من اللعبة. دوس على مهمة تروح لمكانها.</small>'+(q.length?Object.keys(g).map(k=>'<h4 style="margin:8px 0 2px">'+E(k)+' ('+AR(g[k].length)+')</h4>'+g[k].map(i=>'<button class="px-b g" style="display:block;width:100%;text-align:right;margin:2px 0" data-qi="'+i+'">'+q[i].ico+' '+E(cut(q[i].t,90))+'</button>').join('')).join(''):'<p><small>مفيش مهام مفتوحة في البيانات دلوقتي.</small></p>')};
- const gHtml=()=>{const m=MS(),l=lvl(),n=Math.floor((goal.earned||0)/1000);return closeBtn+'<h3>🏆 مستوى الشركة '+AR(l)+' من '+AR(m.length)+'</h3><small>المستوى بيتفتح بإنجاز مسجل في البيانات بس. مفيش نمو من اللعب.</small>'+m.map(x=>'<div style="margin:4px 0">'+(x[2]?'✔ ':'🔒 ')+'<b>'+E(x[0])+'</b><br><small>'+E(x[1])+'</small></div>').join('')+'<p><b>بوابة الفلوس:</b> عملة ذهب تنزل لكل ١٠٠٠ جنيه دخل فعلي مسجل. المسجل دلوقتي: '+AR(goal.earned||0)+' جنيه'+(n?' ('+AR(n)+' عملة).':' يعني مفيش عملات لسه.')+'</p>'};
+ const gHtml=()=>{const m=MS(),l=lvl(),n=Math.floor((goal.earned||0)/1000);return closeBtn+'<h3>🏆 مستوى الشركة '+AR(l)+' من '+AR(m.length)+'</h3><small>المستوى كله على الفلوس: كل درجة = مبلغ دخل فعلي مسجل في المركز. قبل أول دخل مسجل المستوى صفر، مهما اتلعب في اللعبة.</small>'+m.map(x=>'<div style="margin:4px 0">'+(x[2]?'✔ ':'🔒 ')+'<b>'+E(x[0])+'</b><br><small>'+E(x[1])+'</small></div>').join('')+'<p><b>بوابة الفلوس:</b> عملة ذهب تنزل لكل ١٠٠٠ جنيه دخل فعلي مسجل. المسجل دلوقتي: '+AR(goal.earned||0)+' جنيه'+(n?' ('+AR(n)+' عملة).':' يعني مفيش عملات لسه.')+'</p>'};
 
  const talkBtn=k=>'<p><button class="px-b" data-px="talk" data-k="'+E(k)+'">💬 كلّم '+E(nameOf(k))+'</button></p>';
  const pcHtml=k=>{const A=AG[k]||{};return closeBtn+'<h3>💻 كمبيوتر '+E(nameOf(k))+'</h3><small>من تقارير الوكيل المسجلة في مركز القيادة.</small>'+(A.now?'<p><b>الحالة'+(A.at?' <small>(آخر تقرير '+E(A.at)+')</small>':'')+':</b><br>'+E(A.now)+'</p>':'<p><small>مفيش تقرير حالي.</small></p>')+'<b>الجاي:</b>'+list(A.next)+talkBtn(k)+staleTxt()};
@@ -164,7 +164,7 @@ function mount(){
    O('whiteboard',166,16,{solid:false,key:'agent:'+r,label:'لوحة '+nameOf(r),wall:true,count:nx});
    O('rug',140,126,{solid:false,bg:true});
    O('chair',164,80,{solid:false,bg:true});
-   npcs.push({k:r,x:172,y:98,anim:'work',key:'agent:'+r,label:nameOf(r)+' (AI)',bubble:A.now||null,home:true});
+   npcs.push({k:r,x:172,y:98,anim:A.now?'work':'down',key:'agent:'+r,label:nameOf(r)+' (AI)',bubble:A.now||null,home:true});
    O('desk',150,88,{key:'pc:'+r,label:'كمبيوتر '+nameOf(r)});
    O('cabinet',84,54,{key:'files:'+r,label:'أدراج الملفات'});O('safe',268,54,{key:'safe:'+r,label:'الخزنة'});
    const DL={coffee:'قهوة',cooler:'مبرد مياه',shelf:'رف',rack:'رف سيرفرات',tower:'جهاز',bin:'سلة',sofa:'كنبة',table:'ترابيزة',box:'صندوق',conveyor:'سير'};
@@ -180,7 +180,7 @@ function mount(){
  const away=()=>Object.keys(AGS).filter(k=>AGS[k].st!=='work').length;
  function tripStart(k){const s=AGS[k],d=doorPos(k),ds=DEST[Math.floor(Math.random()*DEST.length)];s.x=d.x;s.y=d.y;s.dest=ds;s.path=[{x:d.x,y:128},{x:ds.x,y:ds.y}];s.st='out';s.dir=d.top?'down':'up'}
  function tickAgents(dt){for(const k in AGS){const s=AGS[k];
-  if(s.st==='work'){s.t-=dt;if(s.t<=0){if(away()<2&&Math.random()<.6)tripStart(k);else s.t=8+Math.random()*15}}
+  if(s.st==='work'){if(!(AG[k]&&AG[k].now)){s.t=1e9;continue}s.t-=dt;if(s.t<=0){if(away()<2&&Math.random()<.6)tripStart(k);else s.t=8+Math.random()*15}}
   else if(s.st==='out'||s.st==='back'){const p=s.path[0];if(!p){if(s.st==='out'){s.st='idle';s.t=5+Math.random()*4;s.dir=s.dest.dir;s.mv=false}else{s.st='work';s.t=25+Math.random()*50}continue}
    const dx=p.x-s.x,dy=p.y-s.y,d=Math.hypot(dx,dy),st=40*dt;s.mv=true;if(d<=st){s.x=p.x;s.y=p.y;s.path.shift()}else{s.x+=dx/d*st;s.y+=dy/d*st}
    s.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')}

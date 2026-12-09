@@ -18,6 +18,15 @@ const CSS=`
 .gm.gm-full .gm-panel{position:absolute;top:96px;right:12px;width:min(340px,86vw);max-height:56vh;z-index:5;background:rgba(255,255,255,.96);box-shadow:0 4px 24px rgba(0,0,0,.4)}
 body.gm-lock{overflow:hidden}
 .gm-btn.q{top:132px;background:#e37400}.gm-btn.fx{top:174px;background:#fff;color:#202124}
+.gm-next{position:absolute;bottom:44px;left:50%;transform:translateX(-50%);z-index:6;background:#e37400;color:#fff;border:0;border-radius:99px;padding:10px 22px;font:800 15px Cairo,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.45)}
+.gm-np{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);width:min(430px,92vw);z-index:7;background:rgba(255,255,255,.98);border:1px solid #e0e3e7;border-radius:16px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.45);direction:rtl;display:none}
+.gm-np h4{margin:0 0 6px;font-size:15px;color:#e37400}
+.gm-np .np-t{font:800 15px/1.5 Cairo,sans-serif;color:#202124;margin:0 0 6px}
+.gm-np .np-b{font:600 13px/1.6 Cairo,sans-serif;color:#3c4043;margin:0 0 8px}
+.gm-np a.ok{display:inline-block;background:#188038;color:#fff;text-decoration:none;border-radius:99px;padding:8px 16px;font:800 13px Cairo,sans-serif;margin:2px 4px 4px 0}
+.gm-np .np-m{font:600 12px/1.6 Cairo,sans-serif;color:#5f6368;margin-top:8px}
+.gm-np .np-x{position:absolute;top:8px;left:10px;border:0;background:#f1f3f4;border-radius:99px;width:26px;height:26px;font:800 14px Cairo,sans-serif;cursor:pointer;color:#5f6368}
+@media(max-width:900px){.gm-next{bottom:40px;padding:9px 18px;font-size:14px}.gm-np{bottom:92px}}
 .gm-q{position:absolute;top:216px;left:10px;width:310px;max-height:calc(100% - 300px);overflow:auto;z-index:4;background:rgba(255,255,255,.96);border-radius:14px;padding:12px;box-shadow:0 4px 20px rgba(0,0,0,.35);display:none;direction:rtl}
 .gm-q h4{margin:6px 0;font-size:14px;color:#1a73e8}.gm-q .qp{font-size:13px;color:#188038;font-weight:700;margin-bottom:6px}
 .gm-q .qi{display:block;width:100%;text-align:right;background:#f8f9fa;border:1px solid #e0e3e7;border-radius:10px;padding:8px 10px;margin:5px 0;font:600 13px/1.5 Cairo,sans-serif;color:#202124;cursor:pointer}
@@ -223,7 +232,7 @@ function build(T,R,cv,root,ctx,FX){
   omar:{acc:'monocle',spd:.9,w:{work:6,board:1,coffee:2,chat:1,wander:0},line:'أهلا. قاعد على الإيميلات.',trait:'دقيق وبيقرأ كل حاجة'},
   mariam:{acc:'beret',spd:.8,w:{work:4,board:5,coffee:1,chat:2,wander:0},line:'أهلا يا بهجت.',trait:'هادية ومنظمة'},
   adam:{acc:'bulb',spd:1.15,w:{work:3,board:2,coffee:2,chat:3,wander:4},line:'أهلا! خطرت لي فكرة.',trait:'صاحب أفكار'}};
- const agentGrps={},npcs=[],podG={};
+ const agentGrps={},npcs=[],podG={},agentPos={};
  const GAPS=[-9,-3,3,9];
  const nearGap=x=>GAPS.reduce((b,g)=>Math.abs(g-x)<Math.abs(b-x)?g:b,GAPS[0]);
  function up(p){if(Math.abs(p.x)>15||p.z>-7.8)return[];const g=nearGap(p.x);if(p.z>-10.2)return[{x:p.x,z:-6.8}];if(p.z>-12.8)return[{x:g,z:p.z<-11.6?p.z:-11.6},{x:g,z:-6.8}];return[{x:p.x,z:-11.6},{x:g,z:-11.6},{x:g,z:-6.8}]}
@@ -243,6 +252,9 @@ function build(T,R,cv,root,ctx,FX){
   const st={x:x+1.9,z:z};rb.position.set(st.x,0,st.z);rb.rotation.y=-Math.PI/2;
   const g=new T.Group();g.add(d);g.add(rb);
   const lb=label(a.n,a.r,hexs(c),3.4);lb.position.set(x,3.7,z);g.add(lb);
+  agentPos[a.k]={x:x,z:z};
+  const taskTxt=has?String(A.now||'').slice(0,42):'مفيش مهمة مسجلة';
+  const tl2=label(taskTxt,has?'مهمة حقيقية من تقريره':'قاعد مستني شغل',has?hexs(c):'#9aa0a6',2.4);tl2.position.set(x,5.1,z);g.add(tl2);
   const bub=bubbleSprite();bub.position.set(0,3.9,0);rb.add(bub);
   const npc={k:a.k,a,P,A,has,rb,st,bub,col:hexs(c),state:'work',t:3+Math.random()*8,path:[],spd:2.2*P.spd,ph:Math.random()*6,say:0,hello:0,partner:null,stuckT:0,lastD:1e9,ry:-Math.PI/2,idx:i};
   npcs.push(npc);agentGrps[a.k]=g;
@@ -252,7 +264,7 @@ function build(T,R,cv,root,ctx,FX){
    const nx=(A.next||[]).slice(0,4);
    return {t:a.n+' (وكيل ذكاء اصطناعي)',s:A.now?E(A.now):'مفيش تقرير حديث من '+a.n+' لسه.',rows,list:nx.length?['الجاي: ',nx]:null,note:'وكيل ذكاء اصطناعي، مش إنسان. الحالة والمهام من تقاريره الفعلية. حركته في اللعبة تمثيل بس.'}},2.7,x,z,[1.6,.9]);
  });
- const STAR={work:'بيشتغل على مكتبه',walk:'ماشي',coffee:'واخد قهوة',board:'بيبص على لوحة الخطوط',chat:'بيتكلم مع زميله',idle:'مستني تقرير'};
+ const STAR={work:'بيشتغل على مكتبه',walk:'ماشي',coffee:'واخد قهوة',board:'بيبص على لوحة الخطوط',chat:'بيتكلم مع زميله',idle:'قاعد مستني شغل — مفيش مهمة مسجلة'};
  // أماكن
  const SPOT={coffee:{x:26.2,z:-8.2,ry:Math.PI/2},board:{x:-27.6,z:-8.2,ry:-Math.PI/2}};
  // آلة قهوة
@@ -349,13 +361,54 @@ function build(T,R,cv,root,ctx,FX){
  const jend=e=>{if(e.pointerId===jid){jid=null;joy.x=joy.y=0;jk.style.transform=''}};jz.onpointerup=jend;jz.onpointercancel=jend;
  // HUD
  const mk=(tag,cls,html)=>{const e=document.createElement(tag);e.className=cls;if(html!=null)e.innerHTML=html;stage.appendChild(e);return e};
- const hud=mk('div','gm-hud',`<span class="gm-chip g">دخل فعلي <b>${money(goal.earned)}</b> · ${pctTxt}</span><span class="gm-chip a">قرارات مستنية <b>${AR(appr)}</b></span><span class="gm-chip">خطوط <b>${AR(LN)}</b> · شغال <b>${AR(cnt.live)}</b> · واقف <b>${AR(cnt.blk)}</b></span><span class="gm-chip">${night?'🌙 ليل':dusk?'🌇 غروب':'☀ نهار'} · ${new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</span>`);
+ // كل الأرقام دي من نفس مصدر المركز: meta('goal').earned (الخزنة / الدخل الفعلي المسجل)
+ const earnedN=Math.max(0,Number(goal.earned)||0),coinsN=Math.floor(earnedN/1000);
+ const MS=[['أول دخل فعلي','أول جنيه دخل فعلي مسجل',earnedN>0],['ألف جنيه','دخل فعلي ١٠٠٠ جنيه',earnedN>=1000],['١٠ آلاف جنيه','دخل فعلي ١٠ آلاف جنيه',earnedN>=1e4],['١٠٠ ألف جنيه','دخل فعلي ١٠٠ ألف جنيه',earnedN>=1e5],['٢٥٠ ألف جنيه','دخل فعلي ٢٥٠ ألف جنيه',earnedN>=25e4],['الهدف','المليون وصل',earnedN>=goal.target]];
+ const lvlOf=()=>{if(earnedN<=0)return 0;let l=0;while(l<MS.length&&MS[l][2])l++;return l};
+ const hud=mk('div','gm-hud',`<span class="gm-chip g">الخزنة (دخل مسجل) <b>${money(earnedN)}</b> · ${pctTxt}</span><span class="gm-chip">مستوى <b>${AR(lvlOf())}</b> من ${AR(MS.length)}</span><span class="gm-chip a">كوينز <b>${AR(coinsN)}</b></span><span class="gm-chip a">قرارات مستنية <b>${AR(appr)}</b></span><span class="gm-chip">خطوط <b>${AR(LN)}</b> · شغال <b>${AR(cnt.live)}</b> · واقف <b>${AR(cnt.blk)}</b></span><span class="gm-chip">${night?'🌙 ليل':dusk?'🌇 غروب':'☀ نهار'} · ${new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</span>`);
  const bFull=mk('button','gm-btn','⛶ ملء الشاشة');
  const bHelp=mk('button','gm-btn s','؟ التحكم');
  const bQ=mk('button','gm-btn q','📜 المهام');
  const bFx=mk('button','gm-btn fx','✨ جودة عالية');
  const keysTip=mk('div','gm-keys','WASD أو الأسهم للمشي · Q/E أو سحب الماوس للدوران · عجلة الماوس للتقريب · F ملء الشاشة');
  const mini=mk('canvas','gm-mini');mini.width=336;mini.height=264;
+ // === اللي بعده: خطوة واحدة بس من بيانات المركز (مش قائمة اختيارات) ===
+ const sortQ=(a,b)=>(Number(a.sort)||100)-(Number(b.sort)||100);
+ function nextStep(){
+  const him=byKind('task_him').filter(x=>x.status!=='done');
+  const h1=him.filter(x=>x.link).slice().sort(sortQ)[0];
+  if(h1)return {t:h1.title,b:h1.body,link:h1.link,cta:(h1.payload||{}).cta,where:'#today',why:'أقرب مهمة عليك ليها لينك، بترتيب المركز ('+AR(Number(h1.sort)||100)+')'};
+  const h2=him.slice().sort(sortQ)[0];
+  if(h2)return {t:h2.title,b:h2.body,link:null,where:'#today',why:'أقرب مهمة عليك، بترتيب المركز ('+AR(Number(h2.sort)||100)+')'};
+  const dec=byKind('decision').filter(d=>d.status==='open').slice().sort(sortQ);
+  const d1=dec.filter(d=>d.link)[0]||dec[0];
+  if(d1)return {t:d1.title,b:d1.body,link:d1.link||null,cta:(d1.payload||{}).cta,where:'#approvals',why:'قرار مستنيك في المركز'};
+  const l1=lines.filter(l=>l.status==='run'&&(l.payload||{}).next)[0];
+  if(l1)return {t:(l1.payload||{}).next,b:l1.title,link:null,where:'#lines',why:'الخطوة الجاية على خط شغل شغال'};
+  return null;
+ }
+ const bNext=mk('button','gm-next','اللي بعده ←'),nPanel=mk('div','gm-np','');
+ function npDraw(){const s=nextStep();let h='<button class="np-x" data-nx="1">✕</button>';
+  if(!s){h+='<h4>اللي بعده</h4><div class="np-t">مفيش خطوة مسجلة بتجيب فلوس النهاردة</div><div class="np-b">مفيش مهمة عليك ولا قرار مستنيك ولا خطوة جاية مسجلة في المركز.</div><div class="np-m">اللعبة بتقرأ من بيانات المركز بس، ومش بتخترع خطوة.</div>'}
+  else{h+='<h4>اللي بعده · خطوة واحدة</h4><div class="np-t">'+E(s.t)+'</div>'+(s.b?'<div class="np-b">'+E(s.b)+'</div>':'')+(s.link?'<a class="ok" href="'+E(s.link)+'" target="_blank" rel="noopener">'+E(s.cta||'افتح الخطوة')+'</a>':'<div class="np-b">الخطوة دي من غير لينك — شغل ورقي أو بالبريد.</div>')+'<a class="ok" style="background:#1a73e8" href="'+E(s.where)+'">شوفها في المركز</a><div class="np-m">'+E(s.why)+' · خطوة واحدة بس، مش قائمة اختيارات. اللعبة مش بتنفّذ حاجة، المركز هو اللي بيسجل.</div>'}
+  nPanel.innerHTML=h}
+ bNext.onclick=()=>{if(nPanel.style.display==='block'){nPanel.style.display='none';return}[qPanel,mPanel,gPanel].forEach(p=>{if(p)p.style.display='none'});npDraw();nPanel.style.display='block'};
+ nPanel.onclick=e=>{if(e.target.closest('[data-nx]'))nPanel.style.display='none'};
+ // === نواتج حقيقية على الأرض: أثر لكل شغل مسجل إنه خلص ===
+ (function(){
+  const outs=[];
+  const dtxt=ts=>{if(!ts)return '';const d=new Date(ts);return isNaN(d.getTime())?'':d.toLocaleDateString('ar-EG',{day:'numeric',month:'long'})};
+  TEAM.forEach(a=>{const A=AG[a.k]||{},p=agentPos[a.k];if(!p)return;
+   (A.today||[]).slice(0,2).forEach((t,i)=>{const tx=typeof t==='string'?t:((t&&(t.t||t.text))||'');if(!tx)return;
+    outs.push({x:p.x-1.6+i*1.4,z:p.z+1.7,t:tx,d:dtxt(A.ts),who:a.n,col:hexs(a.c||'#1a73e8')})})});
+  byKind('order').filter(o=>o.status==='done').forEach(o=>outs.push({x:-19,z:6.6,t:'فاتورة: '+o.title,d:'حالتها خلص في المركز',who:'المركز',col:'#188038'}));
+  byKind('money').filter(m=>((m.payload||{}).type==='income')&&m.status==='done').forEach(m=>outs.push({x:-16.2,z:6.6,t:'تحصيل: '+m.title,d:money((m.payload||{}).amount),who:'المركز',col:'#188038'}));
+  outs.forEach(o=>{const g=new T.Group();g.position.set(o.x,0,o.z);
+   box(1.1,.05,1.4,0xffffff,0,.06,0,g);box(1.2,.02,1.5,0xd0d5dd,0,.02,0,g);
+   const lb=label(String(o.t).slice(0,36),o.d?('خلص · '+o.d):'خلص',o.col,2.2);lb.position.set(0,1.45,0);g.add(lb);
+   reg(g,()=>({t:'ناتج حقيقي على الأرض',s:E(o.t),rows:[['مين',E(o.who)],['التاريخ',E(o.d||'-')]],note:'الشكل تمثيل، لكنه موجود هنا لأن فيه شغل مسجل إنه خلص فعلا.'}),2.2,o.x,o.z)});
+ })();
+
  function setFull(on){root.classList.toggle('gm-full',on);document.body.classList.toggle('gm-lock',on);bFull.textContent=on?'✕ خروج من ملء الشاشة':'⛶ ملء الشاشة';
   if(on&&root.requestFullscreen&&!document.fullscreenElement)root.requestFullscreen().catch(()=>{});
   else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});setTimeout(size,60)}
@@ -421,10 +474,9 @@ function build(T,R,cv,root,ctx,FX){
   qPanel.onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const x=Q[+b.dataset.q];pinned=x.who;showInfo(x.who,x);const px=OX(x.who),pz=OZ(x.who);walking=new T.Vector3(px,0,pz+(pz>3?-3:3))}})();
  // === الاجتماع اليومي (من التقارير الفعلية، الحركة والحوار تمثيل) ===
  // === النمو: مستويات من إنجازات حقيقية + بوابة الفلوس ===
- const MS=[['مكتب شغال','تقارير الوكلاء متسجلة',npcs.filter(n=>n.has).length>0],['خطوط شغالة','١٠ خطوط شغالة أو أكتر',cnt.live>=10],['أول أوردر حقيقي','أوردر حالته خلص (عينة الدروب مش بتتحسب)',byKind('order').some(o=>o.status==='done')],['أول دخل فعلي','دخل مسجل أكبر من صفر',goal.earned>0],['١٠٠ ألف جنيه','دخل فعلي ١٠٠ ألف',goal.earned>=1e5],['الهدف','المليون وصل',goal.earned>=goal.target]];
- let lvl=0;while(lvl<MS.length&&MS[lvl][2])lvl++;
+ const lvl=lvlOf();
  const bG=mk('button','gm-btn gr','🏆 النمو (مستوى '+AR(lvl)+'/'+AR(MS.length)+')'),gPanel=mk('div','gm-q gm-gp','');
- gPanel.innerHTML='<div class="qp">مستوى الشركة '+AR(lvl)+' من '+AR(MS.length)+'</div><div class="gm-note">المستوى بيتفتح بإنجاز مسجل في البيانات بس. مفيش نمو من اللعب.</div>'+MS.map((m,i)=>'<div class="qb">'+(m[2]?'✔ ':'🔒 ')+'<b>'+E(m[0])+'</b><br><small>'+E(m[1])+'</small></div>').join('')+'<div class="gm-note">بوابة الفلوس: عملة ذهب تنزل في برج الهدف لكل ١٠٠٠ جنيه دخل فعلي مسجل. دخل مسجل دلوقتي: '+money(goal.earned)+(goal.earned>0?'':' يعني مفيش عملات لسه.')+'</div>';
+ gPanel.innerHTML='<div class="qp">مستوى الشركة '+AR(lvl)+' من '+AR(MS.length)+'</div><div class="gm-note">المستوى كله على الفلوس: كل درجة = مبلغ دخل فعلي مسجل في المركز. قبل أول دخل مسجل المستوى صفر، مهما اتحرك الوكلاء أو اتلعب في اللعبة.</div>'+MS.map((m,i)=>'<div class="qb">'+(m[2]?'✔ ':'🔒 ')+'<b>'+E(m[0])+'</b><br><small>'+E(m[1])+'</small></div>').join('')+'<div class="gm-note">الكوينز: عملة واحدة لكل ١٠٠٠ جنيه دخل فعلي مسجل. الكوينز دلوقتي: '+AR(coinsN)+' · الخزنة: '+money(earnedN)+(earnedN>0?'':' — يعني مفيش كوينز ولا مستوى لسه.')+'</div>';
  bG.onclick=()=>{gPanel.style.display=gPanel.style.display==='block'?'none':'block'};
  const bT=mk('button','gm-btn tk','💬 كلّم وكيل'),tPanel=mk('div','gm-q gm-tp','');bT.style.cssText='top:48px;left:150px;background:#188038';
  bT.onclick=()=>{if(tPanel.style.display==='block'){tPanel.style.display='none';return}[qPanel,mPanel,gPanel].forEach(p=>{if(p)p.style.display='none'});if(window.OPSTALK)window.OPSTALK.mount(tPanel,null);tPanel.style.display='block'};
@@ -450,7 +502,7 @@ function build(T,R,cv,root,ctx,FX){
  function pickAct(n){const W=Object.assign({},n.P.w);if(!n.has){W.work*=.3;W.wander+=2}let tot=0;for(const k in W)tot+=W[k];let r=Math.random()*tot,ch='work';for(const k in W){if((r-=W[k])<=0){ch=k;break}}return ch}
  function goTo(n,pt,then){n.path=route({x:n.rb.position.x,z:n.rb.position.z},pt);n.then=then;n.dest=pt;n.state='walk';n.stuckT=0;n.lastD=1e9}
  function snip(t){t=String(t||'');return t.length>110?t.slice(0,109)+'…':t}
- function startAct(n){const ch=pickAct(n);
+ function startAct(n){if(!n.has){n.path=[];n.state='idle';n.t=1e9;n.ry=-Math.PI/2;return}const ch=pickAct(n);
   if(ch==='work'){goTo(n,n.st,()=>{n.state='work';n.t=14+Math.random()*12;n.ry=-Math.PI/2;if(n.has){n.say=6;setBubble(n.bub,snip(n.A.now),n.col)}})}
   else if(ch==='coffee'){goTo(n,SPOT.coffee,()=>{n.state='coffee';n.t=6;n.ry=SPOT.ry})}
   else if(ch==='board'){goTo(n,SPOT.board,()=>{n.state='board';n.t=8;n.ry=SPOT.ry})}
