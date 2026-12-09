@@ -20,7 +20,7 @@ const TEAM_SVG={};(function(){const K=['nada','karim','salma','yousef','nour','h
 const MGR={k:'nada',n:'ندى',r:'مديرة الفريق (المنسّقة)',d:'توزيع المهام على الوكلاء ومتابعة التقارير',c:'#1967d2'};
 const ALL=[MGR].concat(TEAM);
 const TABS=[
- ['today','النهارده','☀'],['approvals','موافقات','✔'],['board','مين بيعمل إيه','⇄'],['lines','خطوط الشغل','☰'],
+ ['today','النهارده','☀'],['approvals','موافقات','✔'],['council','قرارات المجلس','🏛'],['board','مين بيعمل إيه','⇄'],['lines','خطوط الشغل','☰'],
  ['trade','التجارة','▣'],['orders','الأوردرات','📦'],['money','الفلوس','◎'],['commands','أوامر','⌘'],['escape','خطة الهروب','🛡'],['team','الفريق','👥'],['meetings','الاجتماعات','🎙'],['motivate','حفّز الشركة','🔥'],['projects','المشاريع','🗂'],['game','لعبة الشركة','🎮'],['minutes','المحاضر','🗓'],['history','التاريخ','📜'],['plan','خطة الصبح','🗒'],['ideas','أفكار التطوير','💡'],['loops','الحلقات','∞'],['talk','كلّمني','🎙']];
 const ST={run:'شغال',wait:'مستني',block:'واقف',pause:'متوقف',done:'خلص',open:'مستني قرارك',approved:'اتوافق',rejected:'اترفض',help:'محتاج مساعدة',listed:'اتحط للمراجعة',waiting_price:'مستني سعرك',sent:'اتبعت',seen:'اتشاف',pending:'مستني',draft:'مسودة'};
 const badge=s=>`<span class="badge b-${E(s)}">${E(ST[s]||s||'-')}</span>`;
@@ -77,7 +77,7 @@ function shell(inner,title){
  const snap=meta('snapshot');
  return `<div class="shell"><aside class="side"><div class="brand"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0d1430"/><path d="M14 38c0-8 7-13 16-13s14 4 17 8l8-5-2 9c-1 8-8 14-19 14-12 0-20-5-20-13z" fill="#e8c36a"/><path d="M24 25c0-5 3-8 8-8" stroke="#2ee6c8" stroke-width="3" fill="none" stroke-linecap="round"/></svg><div><b>مركز القيادة</b><small>بهجت + الفريق</small></div></div><nav class="nav">${nav}</nav>
  <div class="foot"><div>آخر تحديث للبيانات: ${snap&&snap.at?fmtTime(snap.at):'لسه ما اتحدثتش'}</div><button class="btn" style="margin-top:8px;width:100%;justify-content:center" id="out">خروج</button></div></aside>
- <main class="main"><div class="top"><h1>${title}</h1><div class="sync"><span class="dot ${state.ok?'':'off'}"></span>${state.ok?'متصل':'مفيش اتصال'}${state.last?' · '+fmtTime(state.last):''}</div></div>${inner}</main></div>`;
+ <main class="main">${cbarHtml()}<div class="top"><h1>${title}</h1><div class="sync"><span class="dot ${state.ok?'':'off'}"></span>${state.ok?'متصل':'مفيش اتصال'}${state.last?' · '+fmtTime(state.last):''}</div></div>${inner}</main></div>`;
 }
 function det(i){const d=i.payload&&i.payload.details;return d?`<div class="btns"><button class="btn" data-a="details" data-k="${E(i.key)}">📋 التفاصيل والخطوات</button></div>`:''}
 async function loadFiles(list){for(const k of list){if(window.OPS_FILES&&window.OPS_FILES[k])continue;await new Promise(r=>{const x=document.createElement('script');x.src='f-'+k+'.js';x.onload=r;x.onerror=r;document.head.appendChild(x)})}}
@@ -141,6 +141,7 @@ const mtgSec=m=>{const L={run:'شغال',wait:'مستني',idle:'فاضي'};let 
  if((m.changes||[]).length)h+=`<div class="sec">اللي اتغير من آخر محضر</div>`+m.changes.map(x=>`<p>${E(x)}</p>`).join('');
  return h};
 const VIEWS={
+ council(){return councilView()},
  game(){const pxm=(()=>{try{return localStorage.getItem('ops-mode')==='pixel'}catch(e){return false}})();return `<div class="gm-mode" style="display:flex;gap:8px;margin:0 0 8px"><button class="gm-btn" style="position:static;${pxm?'background:#fff;color:#202124':''}" onclick="localStorage.setItem('ops-mode','3d');location.reload()">🧊 3D</button><button class="gm-btn" style="position:static;${pxm?'':'background:#fff;color:#202124'}" onclick="localStorage.setItem('ops-mode','pixel');location.reload()">👾 بيكسل أرت</button></div><div class="gm" id="gm"><div class="gm-stage"><canvas></canvas><div class="gm-load">بحمّل الشركة ثلاثية الأبعاد…</div><div class="gm-joy"><i></i></div></div><div class="gm-panel"></div></div><p class="gm-cap">الشركة بالشكل ده ثلاثي الأبعاد: كل مكتب وكل خط شغل وكل رقم جاي من بيانات مركز القيادة الفعلية. ندى والوكلاء العشرة ذكاء اصطناعي. الأرقام المقدرة بتتكتب "تقديري".</p>`},
  talk(){return `<div class="card"><h3>🎙 كلّمني بالصوت</h3><p>كلامك بيتحوّل لنص بواسطة <b>Gemini (ذكاء اصطناعي)</b> ويتبعت لمركز القيادة. <b>الرد بيتولّد بمساعد ذكاء اصطناعي جوه مركز القيادة من بياناتك، مش من وكيل بيتكلم معاك.</b> أي أمر حساس (فلوس، نشر، إرسال) محتاج موافقتك الصريحة. <b>فيه تأخير بسيط:</b> الرد غالبًا بياخد من ٣٠ لـ٦٠ ثانية، والصفحة هتنطقه أول ما يوصل (سيبها مفتوحة). الصوت بيروح لجوجل علشان يتحوّل لنص. الصفحة محادثة بس، ومفيش أمر بيتنفذ من الصوت.</p>
  <div class="btns"><button class="btn gold" id="mic">ابدأ المحادثة 🎙</button><button class="btn" id="micx" style="display:none">وقّف</button></div><div class="note" id="mst">جاهز. الزرار بيطلب إذن الميكروفون.</div><div class="sec">النص</div><div class="card" id="mlog" style="min-height:120px;white-space:pre-wrap"></div></div>`},
@@ -314,7 +315,7 @@ const VIEWS={
  blockedHtml(){const B=meta('blocked-on-you')||{items:[],resolved:[]};const rs=(B.resolved||[]).map(r=>r.k);
   const its=(B.items||[]).filter(i=>!rs.includes(i.k)&&!(i.dec&&cmdFor(i.dec,['approval','reject'])));
   const pend=k=>state.cmds.some(c=>c.ref==='blocked-done'&&c.body===k&&c.status==='sent');
-  return `<div class="sec">📌 واقف عليك <span class="c">${AR(its.length)}</span></div><div class="note">كل بند هنا محتاج منك إنت شخصيا. افتح البند وهتلاقي الخطوات بالترتيب. الأوقات «تقديري». لما تخلص بند دوس «خلصتها» وهيتشال. بند القرار بيتشال لوحده لما تقرر في موافقات.</div>`+(its.map(i=>`<details class="card item" style="border-color:var(--gold)"><summary style="cursor:pointer"><b>${E(i.t)}</b> <span class="badge b-wait">${E(i.time||'')}</span>${pend(i.k)?' <span class="badge b-wait">قيد الشطب</span>':''}</summary><p style="margin-top:8px"><small>ليه واقف عليك:</small><br>${E(i.why||'')}</p><p><small>الخطوات:</small></p><ol class="steps">${(i.steps||[]).map(x=>`<li>${E(x)}</li>`).join('')}</ol><p class="note">المسؤول عن الجاي بعدك: ${E(i.owner||'')}</p><div class="btns">${i.link?`<a class="btn" target="_blank" rel="noopener" href="${E(i.link)}">افتح الرابط</a>`:''}<button class="btn ok" onclick="window.BLK('${E(i.k)}')">خلصتها</button></div></details>`).join('')||'<div class="empty">مفيش حاجة واقفة عليك دلوقتي.</div>')},
+  return `<div class="sec">📌 واقف عليك <span class="c">${AR(its.length)}</span></div><div class="note">كل بند هنا محتاج منك إنت شخصيا. افتح البند وهتلاقي الخطوات بالترتيب. الأوقات «تقديري». لما تخلص بند دوس «خلصتها» وهيتشال. بند القرار بيتشال لوحده لما تقرر في موافقات.</div>`+(its.map(i=>`<details class="card item" style="border-color:var(--gold)"><summary style="cursor:pointer"><b>${E(i.t)}</b> <span class="badge b-wait">${E(i.time||'')}</span>${bahgatOnly(i)?' <span class="badge" style="background:#fdecea;color:#b3261e">مستنية بهجت — مش من صلاحية المجلس</span>':''}${pend(i.k)?' <span class="badge b-wait">قيد الشطب</span>':''}</summary><p style="margin-top:8px"><small>ليه واقف عليك:</small><br>${E(i.why||'')}</p><p><small>الخطوات:</small></p><ol class="steps">${(i.steps||[]).map(x=>`<li>${E(x)}</li>`).join('')}</ol><p class="note">المسؤول عن الجاي بعدك: ${E(i.owner||'')}</p><div class="btns">${i.link?`<a class="btn" target="_blank" rel="noopener" href="${E(i.link)}">افتح الرابط</a>`:''}<button class="btn ok" onclick="window.BLK('${E(i.k)}')">خلصتها</button></div></details>`).join('')||'<div class="empty">مفيش حاجة واقفة عليك دلوقتي.</div>')},
  today(){
   const dec=byKind('decision').filter(d=>d.status==='open'&&!cmdFor(d.key,['approval','reject']));
   const mine=byKind('task_him').filter(t=>t.status==='open'&&!cmdFor(t.key,['task_done','task_help']));
@@ -467,7 +468,7 @@ window.MOTGO=()=>{MOT.n=1;clearInterval(MOT.t);const tot=((meta('motivate-sessio
 window.BLK=k=>send('message','blocked-done',k,'واقف عليك');
 window.NTF=on=>send('message','notify',on?'on':'off','تنبيهات');
 window.IMP=()=>send('message','improve10',new Date().toLocaleString('sv',{timeZone:'Africa/Cairo'}),'تحسينات');
-function render(){if(VC&&route()!=='talk')voiceStop(true);const r=VIEWS[route()]?route():'today';const y=window.scrollY;$('#app').innerHTML=shell(VIEWS[r](),TITLES[r]);bind();bindEsc();window.scrollTo(0,y);if(r==='game')loadGame()}
+function render(){if(VC&&route()!=='talk')voiceStop(true);const r=VIEWS[route()]?route():'today';const y=window.scrollY;$('#app').innerHTML=shell(VIEWS[r](),TITLES[r]);bind();bindEsc();window.scrollTo(0,y);cdStart();if(r==='game')loadGame()}
 
 // ===== كلّم وكيل من داخل اللعبة (3D وبيكسل): نفس آلية كلّمني (صف في ops_commands + تحويل صوت لنص بـGemini) =====
 const TK={rec:null};
@@ -526,3 +527,52 @@ stars();
  else{if(data.session)await sb.auth.signOut();loginView()}})();
 ;(function(){var o=VIEWS.meetings;VIEWS.meetings=function(){var h=o.apply(this,arguments);var M=(state.meta&&state.meta.mirsa&&state.meta.mirsa.value)||null;if(!M||!M.title)return h;var b='<div class="sec">🏛 '+E(M.title)+'</div><div class="card item">';if(M.sub)b+='<p class="note">'+E(M.sub)+'</p>';if(M.warn)b+='<p>'+TB(M.warn)+'</p>';(M.sections||[]).forEach(function(sc){b+='<div class="sec">'+E(sc.h)+'</div>';(sc.items||[]).forEach(function(x){b+='<p>'+TB(x)+'</p>'})});if(M.footer)b+='<p class="note">'+TB(M.footer)+'</p>';b+='</div>';var k=h.indexOf('كل الجلسات');if(k>-1){var j=h.lastIndexOf('<div class="sec">',k);if(j>-1)h=h.slice(0,j)+b+h.slice(j);else h+=b}else h+=b;return h};})();
 })();
+
+// ===== المجلس الاستشاري: بانر + عدّاد + صفحة قرارات المجلس (البيانات من meta('council-mode') و meta('council-log')) =====
+function councilMode(){const m=meta('council-mode')||{};let u=null;try{u=m.until?new Date(m.until):null}catch(e){u=null}
+ const ok=!!(u&&!isNaN(u.getTime()));return {m,until:ok?u:null,active:!!(ok&&Date.now()<u.getTime())}}
+function pad2(n){return String(n).padStart(2,'0')}
+function h12(d){let h=d.getHours()%12;h=h||12;return h+':'+pad2(d.getMinutes())+' '+(d.getHours()<12?'ص':'م')}
+function dayWord(d){const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);
+ if(d.getFullYear()===t.getFullYear()&&d.getMonth()===t.getMonth()&&d.getDate()===t.getDate())return 'بكرة';
+ if(d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate())return 'النهاردة';
+ return 'حتى '+d.getDate()+'/'+(d.getMonth()+1)}
+function cdLeft(u){const d=Math.max(0,u-Date.now());return pad2(Math.floor(d/3600000))+':'+pad2(Math.floor(d%3600000/60000))+':'+pad2(Math.floor(d%60000/1000))}
+function cbarHtml(){const c=councilMode();if(!c.active)return '';
+ return `<div id="cbar" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#0d1430;color:#e8c36a;border:1px solid #e8c36a55;border-radius:14px;padding:10px 14px;margin:0 0 12px;font-weight:700">
+ <span>🏛 المجلس يدير — لحد ${dayWord(c.until)} ${h12(c.until)}</span>
+ <span style="color:#2ee6c8">فاضل <b id="cd" style="font-variant-numeric:tabular-nums">${cdLeft(c.until)}</b></span>
+ <a href="#council" style="margin-inline-start:auto;color:#2ee6c8;text-decoration:none;font-weight:700">قرارات المجلس ←</a></div>`}
+function cdStart(){clearInterval(window.__cdT);
+ const tick=()=>{const c=councilMode();const bar=document.getElementById('cbar');
+  if(!c.active){if(bar)bar.style.display='none';clearInterval(window.__cdT);return}
+  const a=document.getElementById('cd'),b=document.getElementById('cd2');
+  if(a)a.textContent=cdLeft(c.until);if(b)b.textContent=cdLeft(c.until)};
+ tick();window.__cdT=setInterval(tick,1000);
+ if(!window.__rvBound){window.__rvBound=1;document.addEventListener('click',async e=>{
+  const el=e.target&&e.target.closest?e.target.closest('[data-rv]'):null;if(!el)return;
+  const id=el.getAttribute('data-rv'),t=el.getAttribute('data-rvt')||'';
+  const ok=await confirmBox('ترجيع القرار','هيتبعت طلب رجوع القرار للمجلس وهيتنفذ في أول دورة. القرار: '+t,'رجّعه');
+  if(ok)await send('council-revert',id,t)})}}
+function bahgatOnly(i){try{const t=JSON.stringify(i||{});
+ if(i&&(i.amount||i.money||i.pay||i.payment))return true;
+ return /(دفع|شراء|اشتراك|فلوس|جنيه|دولار|رسالة|إرسال|نشر|إعلان|توقيع|عقد|حذف|مفيش رجوع|مش قابل للرجوع|ترخيص)/.test(t)}catch(e){return false}}
+function councilView(){const c=councilMode();const L=meta('council-log')||{};const its=Array.isArray(L.items)?L.items:[];
+ const st=x=>x==='executed'?['منفّذ','#0b7a4b','#e6f4ec']:x==='reverted'?['اترجع','#5f6368','#f1f3f4']:['متوقف','#b3261e','#fdecea'];
+ const rvd=id=>state.cmds.some(x=>x.ref===id&&x.kind==='council-revert'&&x.status==='sent');
+ const head=c.active?`<div class="sec">🏛 المجلس الاستشاري بيدير المركز مؤقتا</div>
+  <div class="card" style="border-color:var(--gold)"><p style="margin:0 0 6px"><b>المجلس يدير لحد ${dayWord(c.until)} ${h12(c.until)}</b> — فاضل <b id="cd2" style="font-variant-numeric:tabular-nums">${cdLeft(c.until)}</b></p>
+  <p style="margin:0;color:var(--mut);font-size:13px">كل قرار بياخده المجلس في المدة دي بيتسجل هنا: القرار، مين من الستة سانده، السبب في سطرين، وحالته. لو حابب ترجّع أي قرار دوس «رجّعه». البنود اللي فيها فلوس أو التزام مالي أو رسالة/نشر باسمك أو مفيش رجوع فيها المجلس ما بياخدهاش — بتفضل مستنياك إنت.</p></div>`
+  :`<div class="sec">🏛 قرارات المجلس</div><div class="note">المجلس مش شغال دلوقتي (مدة الإدارة خلصت أو ما اشتغلتش). السجل تحت بيفضل زي ما هو.</div>`;
+ const list=its.length?its.map(i=>{const [lbl,fg,bg]=st(i.status);const who=Array.isArray(i.who)?i.who:[];
+  return `<div class="card item" style="border-color:${i.status==='held'?'#b3261e33':'#0b7a4b33'}">
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1 1 220px">${E(i.decision||i.t||'')}</b>
+   <span class="badge" style="background:${bg};color:${fg}">${lbl}</span>
+   ${i.bahgatOnly?'<span class="badge" style="background:#fdecea;color:#b3261e">مستنية بهجت — مش من صلاحية المجلس</span>':''}
+   ${rvd(i.id)?'<span class="badge b-wait">الرجوع مطلوب</span>':''}</div>
+  <p style="margin:8px 0 4px"><small>سانده:</small> ${who.length?who.map(w=>`<span class="badge">${E(w)}</span>`).join(' '):'—'}</p>
+  <p style="margin:0 0 4px"><small>السبب:</small><br>${E(i.reason||'—')}</p>
+  <p style="margin:0;color:var(--mut);font-size:12px">${i.ref?'مرجع: '+E(i.ref)+' · ':''}${i.at?fmtTime(i.at):''}${i.by?' · القرار من: '+E(i.by):''}</p>
+  ${i.status!=='reverted'?`<div class="btns" style="margin-top:8px"><button class="btn" data-rv="${E(i.id||'')}" data-rvt="${E(i.decision||i.t||'')}">رجّعه</button></div>`:''}</div>`}).join('')
+  :`<div class="note">لسه مفيش قرارات مسجلة في المدة دي.</div>`;
+ return head+list}
