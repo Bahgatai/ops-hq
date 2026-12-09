@@ -469,7 +469,7 @@ window.MOTGO=()=>{MOT.n=1;clearInterval(MOT.t);const tot=((meta('motivate-sessio
 window.BLK=k=>send('message','blocked-done',k,'واقف عليك');
 window.NTF=on=>send('message','notify',on?'on':'off','تنبيهات');
 window.IMP=()=>send('message','improve10',new Date().toLocaleString('sv',{timeZone:'Africa/Cairo'}),'تحسينات');
-function render(){if(VC&&route()!=='talk')voiceStop(true);const r=VIEWS[route()]?route():'today';const y=window.scrollY;$('#app').innerHTML=shell(VIEWS[r](),TITLES[r]);bind();bindEsc();window.scrollTo(0,y);cdStart();if(r==='game')loadGame()}
+function render(){if(VC&&route()!=='talk')voiceStop(true);const r=VIEWS[route()]?route():'today';const y=window.scrollY;$('#app').innerHTML=shell(VIEWS[r](),TITLES[r]);bind();bindEsc();window.scrollTo(0,y);cdStart();if(r==='game')loadGame();if(r==='n8n')n8nLoad()}
 
 // ===== كلّم وكيل من داخل اللعبة (3D وبيكسل): نفس آلية كلّمني (صف في ops_commands + تحويل صوت لنص بـGemini) =====
 const TK={rec:null};
@@ -582,30 +582,48 @@ function councilView(){const c=councilMode();const L=meta('council-log')||{};con
  return head+list}
 
 
-// ===== تاب الأتمتة n8n: الحالة والأحداث بتيجي من state.meta['n8n'] (يكتبها الوكيل من webhook الحالة). مفيش أرقام متظاهرة =====
-function n8nView(){const S=meta('n8n')||{};const st=S.status||'pending';
- const LB={connected:['متصل','#0b7a4b','#e6f4ec'],down:['واقف','#b3261e','#fdecea'],pending:['قيد الربط','#b06000','#fef7e0']};
- const [lbl,fg,bg]=LB[st]||LB.pending;
- const ready=!!S.ready;
- const ev=Array.isArray(S.events)?S.events:[];
- const cairo=d=>{try{return new Date(d).toLocaleDateString('sv',{timeZone:'Africa/Cairo'})}catch(e){return ''}};
- const today=cairo(new Date());
- const cnt=typeof S.todayCount==='number'?S.todayCount:(ready?ev.filter(e=>cairo(e.at)===today).length:null);
- const num=v=>v==null?'قيد الربط':AR(v);
- const when=v=>v?fmtTime(v):'قيد الربط';
- const rows=ready&&ev.length?ev.slice(0,15).map(e=>`<div class="card item"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1 1 200px">${E(e.name||e.title||'حدث')}</b><span class="badge" style="background:${e.ok===false?'#fdecea':'#e6f4ec'};color:${e.ok===false?'#b3261e':'#0b7a4b'}">${e.ok===false?'فشل':'تمام'}</span></div><p style="margin:6px 0 0;color:var(--mut);font-size:12px">${e.at?fmtTime(e.at):''}${e.detail?' · '+E(e.detail):''}</p></div>`).join('')
-  :`<div class="note">${ready?'مفيش أحداث مسجلة لحد دلوقتي.':'قيد الربط — لسه مفيش webhook متوصل، فمفيش أحداث بتوصل. مفيش أرقام متظاهرة هنا.'}</div>`;
- return `<div class="sec">⚙ الأتمتة n8n <span class="badge" style="background:${bg};color:${fg}">${lbl}</span></div>
- <div class="card" style="border-color:${fg}33"><p style="margin:0 0 8px">n8n Cloud بيدير أحداث المركز (workflow اسمه ops-event-log). الأرقام تحت بتيجي من n8n نفسه عن طريق webhook الحالة — مش محسوبة عندنا ولا مقدّرة.</p>
+// ===== تاب الأتمتة n8n: بيقرا حالة n8n لايف من webhook الحالة (CORS مفتوح). لو القراية فشلت: «تعذر الاتصال بـn8n» ومفيش أرقام =====
+const N8N_STATUS='https://ops-n8n.app.n8n.cloud/webhook/ops?mode=status';
+const N8N_APP='https://ops-n8n.app.n8n.cloud';
+function n8nView(){
+ return `<div class="sec">⚙ الأتمتة n8n <span class="badge" id="n8n-badge" style="background:#f1f3f4;color:var(--mut)">بقرأ من n8n…</span></div>
+ <div class="card"><p style="margin:0 0 8px">n8n Cloud بيدير أحداث المركز. الأرقام تحت بتتقري لايف من webhook الحالة بتاع n8n — مش محسوبة عندنا ولا مقدّرة. أي خانة من غير بيانات بتتعرض «—».</p>
  <div class="grid g3">
-  <div class="card" style="text-align:center"><div class="note">حالة الاتصال</div><div style="font-weight:800;color:${fg};font-size:18px">${lbl}</div></div>
-  <div class="card" style="text-align:center"><div class="note">آخر تشغيل</div><div style="font-weight:800;font-size:18px">${when(S.lastRunAt)}</div></div>
-  <div class="card" style="text-align:center"><div class="note">أحداث النهاردة</div><div style="font-weight:800;font-size:18px">${num(cnt)}</div></div>
+  <div class="card" style="text-align:center"><div class="note">حالة الاتصال</div><div id="n8n-active" style="font-weight:800;font-size:18px">—</div></div>
+  <div class="card" style="text-align:center"><div class="note">آخر تشغيل</div><div id="n8n-last" style="font-weight:800;font-size:16px">—</div></div>
+  <div class="card" style="text-align:center"><div class="note">أحداث مسجلة عند n8n</div><div id="n8n-count" style="font-weight:800;font-size:18px">—</div></div>
  </div>
- <div class="btns" style="margin-top:12px"><a class="btn gold" href="https://ops-n8n.app.n8n.cloud" target="_blank" rel="noopener">افتح n8n ↗</a></div>
- <p class="note" style="margin-top:10px">${S.checkedAt?'آخر تحديث للحالة: '+fmtTime(S.checkedAt):'الحالة لسه ما اتقريتش من n8n.'}${S.endpoint?'':' · الـ webhook لسه مش متسجل عندنا.'}</p></div>
- <div class="sec">آخر الأحداث</div>${rows}`}
+ <div class="btns" style="margin-top:12px"><button class="btn" onclick="window.N8NLOAD&&window.N8NLOAD()">حدّث</button><a class="btn gold" href="${N8N_APP}" target="_blank" rel="noopener">افتح n8n ↗</a></div>
+ <p class="note" style="margin-top:10px" id="n8n-when">بستنى رد n8n…</p></div>
+ <div class="sec">آخر الأحداث</div><div id="n8n-events"><div class="note">بستنى رد n8n…</div></div>`}
+async function n8nLoad(){
+ const setT=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};
+ const box=document.getElementById('n8n-events');const bd=document.getElementById('n8n-badge');
+ const paint=(txt,bg,fg)=>{if(bd){bd.textContent=txt;bd.style.background=bg;bd.style.color=fg}};
+ try{
+  const r=await fetch(N8N_STATUS,{cache:'no-store'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const j=await r.json();
+  const active=j.active===true;
+  paint(active?'متصل':'واقف',active?'#e6f4ec':'#fdecea',active?'#0b7a4b':'#b3261e');
+  setT('n8n-active',active?'متصل':'واقف');
+  const ae=document.getElementById('n8n-active');if(ae)ae.style.color=active?'#0b7a4b':'#b3261e';
+  setT('n8n-last',j.lastRun?fmtTime(j.lastRun):'مفيش تشغيل مسجل');
+  setT('n8n-count',typeof j.count==='number'?AR(j.count):'—');
+  setT('n8n-when','اتقريت من n8n: '+fmtTime(j.checkedAt||new Date().toISOString())+(j.workflow?' · الـworkflow: '+j.workflow:'')+(j.lastStatus?' · آخر نتيجة: '+j.lastStatus:''));
+  const ev=Array.isArray(j.events)?j.events:[];
+  if(box)box.innerHTML=ev.length?`<div class="card" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:right;padding:6px">الوقت</th><th style="text-align:right;padding:6px">المصدر</th><th style="text-align:right;padding:6px">الحدث</th><th style="text-align:right;padding:6px">ملاحظة</th></tr></thead><tbody>${ev.map(e=>`<tr><td style="padding:6px;border-top:1px solid #eee;white-space:nowrap">${E(e.at?fmtTime(e.at):'—')}</td><td style="padding:6px;border-top:1px solid #eee">${E(e.source||'—')}</td><td style="padding:6px;border-top:1px solid #eee">${E(e.event||'—')}</td><td style="padding:6px;border-top:1px solid #eee">${E(e.note||'—')}</td></tr>`).join('')}</tbody></table><p class="note" style="margin:8px 0 0">دي آخر ${AR(ev.length)} أحداث (n8n بيرجّع آخر ١٠ من ٥٠ متخزنين).</p></div>`
+   :'<div class="note">الاتصال بـn8n شغال، بس مفيش أحداث متسجلة لسه.</div>';
+ }catch(err){
+  paint('واقف','#fdecea','#b3261e');
+  setT('n8n-active','تعذر الاتصال بـn8n');
+  setT('n8n-last','—');setT('n8n-count','—');
+  setT('n8n-when','آخر محاولة: '+fmtTime(new Date().toISOString())+' — المحاولة فشلت');
+  if(box)box.innerHTML='<div class="note" style="color:#b3261e">تعذر الاتصال بـn8n — مفيش أرقام معروضة.</div>';
+ }}
+window.N8NLOAD=n8nLoad;
 
 })();
+
 
 
