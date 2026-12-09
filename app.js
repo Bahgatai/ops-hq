@@ -20,7 +20,7 @@ const TEAM_SVG={};(function(){const K=['nada','karim','salma','yousef','nour','h
 const MGR={k:'nada',n:'ندى',r:'مديرة الفريق (المنسّقة)',d:'توزيع المهام على الوكلاء ومتابعة التقارير',c:'#1967d2'};
 const ALL=[MGR].concat(TEAM);
 const TABS=[
- ['today','النهارده','☀'],['approvals','موافقات','✔'],['council','قرارات المجلس','🏛'],['board','مين بيعمل إيه','⇄'],['lines','خطوط الشغل','☰'],
+ ['today','النهارده','☀'],['approvals','موافقات','✔'],['council','قرارات المجلس','🏛'],['n8n','الأتمتة n8n','⚙'],['board','مين بيعمل إيه','⇄'],['lines','خطوط الشغل','☰'],
  ['trade','التجارة','▣'],['orders','الأوردرات','📦'],['money','الفلوس','◎'],['commands','أوامر','⌘'],['escape','خطة الهروب','🛡'],['team','الفريق','👥'],['meetings','الاجتماعات','🎙'],['motivate','حفّز الشركة','🔥'],['projects','المشاريع','🗂'],['game','لعبة الشركة','🎮'],['minutes','المحاضر','🗓'],['history','التاريخ','📜'],['plan','خطة الصبح','🗒'],['ideas','أفكار التطوير','💡'],['loops','الحلقات','∞'],['talk','كلّمني','🎙']];
 const ST={run:'شغال',wait:'مستني',block:'واقف',pause:'متوقف',done:'خلص',open:'مستني قرارك',approved:'اتوافق',rejected:'اترفض',help:'محتاج مساعدة',listed:'اتحط للمراجعة',waiting_price:'مستني سعرك',sent:'اتبعت',seen:'اتشاف',pending:'مستني',draft:'مسودة'};
 const badge=s=>`<span class="badge b-${E(s)}">${E(ST[s]||s||'-')}</span>`;
@@ -142,6 +142,7 @@ const mtgSec=m=>{const L={run:'شغال',wait:'مستني',idle:'فاضي'};let 
  return h};
 const VIEWS={
  council(){return councilView()},
+ n8n(){return n8nView()},
  game(){const pxm=(()=>{try{return localStorage.getItem('ops-mode')==='pixel'}catch(e){return false}})();return `<div class="gm-mode" style="display:flex;gap:8px;margin:0 0 8px"><button class="gm-btn" style="position:static;${pxm?'background:#fff;color:#202124':''}" onclick="localStorage.setItem('ops-mode','3d');location.reload()">🧊 3D</button><button class="gm-btn" style="position:static;${pxm?'':'background:#fff;color:#202124'}" onclick="localStorage.setItem('ops-mode','pixel');location.reload()">👾 بيكسل أرت</button></div><div class="gm" id="gm"><div class="gm-stage"><canvas></canvas><div class="gm-load">بحمّل الشركة ثلاثية الأبعاد…</div><div class="gm-joy"><i></i></div></div><div class="gm-panel"></div></div><p class="gm-cap">الشركة بالشكل ده ثلاثي الأبعاد: كل مكتب وكل خط شغل وكل رقم جاي من بيانات مركز القيادة الفعلية. ندى والوكلاء العشرة ذكاء اصطناعي. الأرقام المقدرة بتتكتب "تقديري".</p>`},
  talk(){return `<div class="card"><h3>🎙 كلّمني بالصوت</h3><p>كلامك بيتحوّل لنص بواسطة <b>Gemini (ذكاء اصطناعي)</b> ويتبعت لمركز القيادة. <b>الرد بيتولّد بمساعد ذكاء اصطناعي جوه مركز القيادة من بياناتك، مش من وكيل بيتكلم معاك.</b> أي أمر حساس (فلوس، نشر، إرسال) محتاج موافقتك الصريحة. <b>فيه تأخير بسيط:</b> الرد غالبًا بياخد من ٣٠ لـ٦٠ ثانية، والصفحة هتنطقه أول ما يوصل (سيبها مفتوحة). الصوت بيروح لجوجل علشان يتحوّل لنص. الصفحة محادثة بس، ومفيش أمر بيتنفذ من الصوت.</p>
  <div class="btns"><button class="btn gold" id="mic">ابدأ المحادثة 🎙</button><button class="btn" id="micx" style="display:none">وقّف</button></div><div class="note" id="mst">جاهز. الزرار بيطلب إذن الميكروفون.</div><div class="sec">النص</div><div class="card" id="mlog" style="min-height:120px;white-space:pre-wrap"></div></div>`},
@@ -580,5 +581,31 @@ function councilView(){const c=councilMode();const L=meta('council-log')||{};con
   :`<div class="note">لسه مفيش قرارات مسجلة في المدة دي.</div>`;
  return head+list}
 
+
+// ===== تاب الأتمتة n8n: الحالة والأحداث بتيجي من state.meta['n8n'] (يكتبها الوكيل من webhook الحالة). مفيش أرقام متظاهرة =====
+function n8nView(){const S=meta('n8n')||{};const st=S.status||'pending';
+ const LB={connected:['متصل','#0b7a4b','#e6f4ec'],down:['واقف','#b3261e','#fdecea'],pending:['قيد الربط','#b06000','#fef7e0']};
+ const [lbl,fg,bg]=LB[st]||LB.pending;
+ const ready=!!S.ready;
+ const ev=Array.isArray(S.events)?S.events:[];
+ const cairo=d=>{try{return new Date(d).toLocaleDateString('sv',{timeZone:'Africa/Cairo'})}catch(e){return ''}};
+ const today=cairo(new Date());
+ const cnt=typeof S.todayCount==='number'?S.todayCount:(ready?ev.filter(e=>cairo(e.at)===today).length:null);
+ const num=v=>v==null?'قيد الربط':AR(v);
+ const when=v=>v?fmtTime(v):'قيد الربط';
+ const rows=ready&&ev.length?ev.slice(0,15).map(e=>`<div class="card item"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1 1 200px">${E(e.name||e.title||'حدث')}</b><span class="badge" style="background:${e.ok===false?'#fdecea':'#e6f4ec'};color:${e.ok===false?'#b3261e':'#0b7a4b'}">${e.ok===false?'فشل':'تمام'}</span></div><p style="margin:6px 0 0;color:var(--mut);font-size:12px">${e.at?fmtTime(e.at):''}${e.detail?' · '+E(e.detail):''}</p></div>`).join('')
+  :`<div class="note">${ready?'مفيش أحداث مسجلة لحد دلوقتي.':'قيد الربط — لسه مفيش webhook متوصل، فمفيش أحداث بتوصل. مفيش أرقام متظاهرة هنا.'}</div>`;
+ return `<div class="sec">⚙ الأتمتة n8n <span class="badge" style="background:${bg};color:${fg}">${lbl}</span></div>
+ <div class="card" style="border-color:${fg}33"><p style="margin:0 0 8px">n8n Cloud بيدير أحداث المركز (workflow اسمه ops-event-log). الأرقام تحت بتيجي من n8n نفسه عن طريق webhook الحالة — مش محسوبة عندنا ولا مقدّرة.</p>
+ <div class="grid g3">
+  <div class="card" style="text-align:center"><div class="note">حالة الاتصال</div><div style="font-weight:800;color:${fg};font-size:18px">${lbl}</div></div>
+  <div class="card" style="text-align:center"><div class="note">آخر تشغيل</div><div style="font-weight:800;font-size:18px">${when(S.lastRunAt)}</div></div>
+  <div class="card" style="text-align:center"><div class="note">أحداث النهاردة</div><div style="font-weight:800;font-size:18px">${num(cnt)}</div></div>
+ </div>
+ <div class="btns" style="margin-top:12px"><a class="btn gold" href="https://ops-n8n.app.n8n.cloud" target="_blank" rel="noopener">افتح n8n ↗</a></div>
+ <p class="note" style="margin-top:10px">${S.checkedAt?'آخر تحديث للحالة: '+fmtTime(S.checkedAt):'الحالة لسه ما اتقريتش من n8n.'}${S.endpoint?'':' · الـ webhook لسه مش متسجل عندنا.'}</p></div>
+ <div class="sec">آخر الأحداث</div>${rows}`}
+
 })();
+
 
