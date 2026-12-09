@@ -18,8 +18,8 @@ const CSS=`
 .gm.gm-full .gm-panel{position:absolute;top:96px;right:12px;width:min(340px,86vw);max-height:56vh;z-index:5;background:rgba(255,255,255,.96);box-shadow:0 4px 24px rgba(0,0,0,.4)}
 body.gm-lock{overflow:hidden}
 .gm-btn.q{top:132px;background:#e37400}.gm-btn.fx{top:174px;background:#fff;color:#202124}
-.gm-next{position:absolute;bottom:44px;left:50%;transform:translateX(-50%);z-index:6;background:#e37400;color:#fff;border:0;border-radius:99px;padding:10px 22px;font:800 15px Cairo,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.45)}
-.gm-np{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);width:min(430px,92vw);z-index:7;background:rgba(255,255,255,.98);border:1px solid #e0e3e7;border-radius:16px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.45);direction:rtl;display:none}
+.gm-next{position:absolute;bottom:44px;left:50%;transform:translateX(-50%);z-index:4;background:#e37400;color:#fff;border:0;border-radius:99px;padding:10px 22px;font:800 15px Cairo,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.45)}
+.gm-np{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);width:min(430px,92vw);z-index:9;background:rgba(255,255,255,.98);border:1px solid #e0e3e7;border-radius:16px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.45);direction:rtl;display:none}
 .gm-np h4{margin:0 0 6px;font-size:15px;color:#e37400}
 .gm-np .np-t{font:800 15px/1.5 Cairo,sans-serif;color:#202124;margin:0 0 6px}
 .gm-np .np-b{font:600 13px/1.6 Cairo,sans-serif;color:#3c4043;margin:0 0 8px}
