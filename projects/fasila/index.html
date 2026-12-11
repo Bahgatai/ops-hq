@@ -141,13 +141,13 @@ footer{margin-top:22px;border-top:1px solid var(--line);padding-top:12px;color:v
 const DEMO = {
   state: { ok:false, text:'الوحدة تحتاج تدخل', sub:'سبب واحد خطر: الأملاح أعلى من الحد، وفيه ٢ إنذار مفتوح.' },
   cards: [
-    { id:'level', ic:'💧', lab:'مستوى المية', val:'٢٤', unit:'لتر', sub:'٤٠٪ من سعة ٦٠ لتر',
+    { id:'level', ic:'💧', lab:'مستوى المية', val:'٢٤', unit:'لتر', sub:'٤٠ بالمئة من سعة ٦٠ لتر',
       range:'الطبيعي من ٣٠ إلى ٥٥ لتر', st:'warn', stTxt:'تحذير', fill:40, hint:'المية قربت من الحد الأدنى.' },
     { id:'temp', ic:'🌡', lab:'حرارة المية', val:'٢٤.٥', unit:'°م',
       range:'الطبيعي من ١٨ إلى ٢٦ °م', st:'ok', stTxt:'طبيعي', fill:62, hint:'داخل المدى.' },
     { id:'ec', ic:'⚡', lab:'الأملاح EC', val:'٢.٤', unit:'mS/cm',
       range:'الطبيعي من ١.٢ إلى ٢.٠', st:'bad', stTxt:'خطر', fill:96, hint:'أعلى من الحد الأعلى.' },
-    { id:'ph', ic:'🧪', lab:'الأس الهيدروجيني', val:'٦.١', unit:'pH',
+    { id:'ph', ic:'🧪', lab:'الأس الهيدروجيني pH', val:'٦.١', unit:'',
       range:'الطبيعي من ٥.٨ إلى ٦.٥', st:'ok', stTxt:'طبيعي', fill:55, hint:'داخل المدى.' },
     { id:'pump', ic:'⚙', lab:'الطلمبة', val:'شغالة', unit:'', sub:'آخر تشغيل ٣:١٠ م',
       range:'المتوقع: تشتغل عند الريّ بس', st:'ok', stTxt:'طبيعي', fill:100, hint:'شغالة دلوقتي.' },
