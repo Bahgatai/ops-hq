@@ -189,8 +189,8 @@ function renderChart(){
   let g = `<line x1="${pad-6}" y1="${H-24}" x2="${W-pad+6}" y2="${H-24}" stroke="#dadce0" stroke-width="1"/>`;
   for(let i=0;i<6;i++){
     const x = pad + i*(bw+gap);
-    const h = Math.round((DEMO.minutes24[i]/maxM) * (H-58));
-    const h2 = Math.round((DEMO.irrig24[i]/Math.max(...DEMO.irrig24)) * (H-58));
+    const h = Math.round((DEMO.irrig24[i]/Math.max(...DEMO.irrig24)) * (H-58));
+    const h2 = Math.round((DEMO.minutes24[i]/maxM) * (H-58));
     const y = H-24-h;
     g += `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(h,2)}" rx="4" fill="#1a73e8" opacity=".9"/>`;
     g += `<rect x="${x+bw+2}" y="${H-24-h2}" width="${Math.max(bw-6,6)}" height="${Math.max(h2,2)}" rx="3" fill="#e37400" opacity=".85"/>`;
