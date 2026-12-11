@@ -43,7 +43,7 @@ h1{font-size:23px;font-weight:900;margin:6px 0 4px}
 .card .lab{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--mut)}
 .card .lab .ic{font-size:14px;filter:grayscale(.2)}
 .card .val{font-size:24px;font-weight:900;line-height:1.15;letter-spacing:-.3px}
-.card .val em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--mut);margin-inline-start:3px}
+.card .val em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--mut);margin-inline-start:6px}
 .card .rng{font-size:11.5px;color:var(--mut)}
 .card .bar{height:6px;border-radius:99px;background:#e8eaed;overflow:hidden;margin-top:auto}
 .card .bar>i{display:block;height:100%;border-radius:99px}
@@ -141,14 +141,14 @@ footer{margin-top:22px;border-top:1px solid var(--line);padding-top:12px;color:v
 const DEMO = {
   state: { ok:false, text:'الوحدة تحتاج تدخل', sub:'سبب واحد خطر: الأملاح أعلى من الحد، وفيه ٢ إنذار مفتوح.' },
   cards: [
-    { id:'level', ic:'💧', lab:'مستوى المية', val:'٢٤', unit:'لتر', sub:'٤٠٪ من ٦٠ لتر',
-      range:'الطبيعي ٣٠ – ٥٥ لتر', st:'warn', stTxt:'تحذير', fill:40, hint:'المية قربت من الحد الأدنى.' },
+    { id:'level', ic:'💧', lab:'مستوى المية', val:'٢٤', unit:'لتر', sub:'٤٠٪ من سعة ٦٠ لتر',
+      range:'الطبيعي من ٣٠ إلى ٥٥ لتر', st:'warn', stTxt:'تحذير', fill:40, hint:'المية قربت من الحد الأدنى.' },
     { id:'temp', ic:'🌡', lab:'حرارة المية', val:'٢٤.٥', unit:'°م',
-      range:'الطبيعي ١٨ – ٢٦ °م', st:'ok', stTxt:'طبيعي', fill:62, hint:'داخل المدى.' },
+      range:'الطبيعي من ١٨ إلى ٢٦ °م', st:'ok', stTxt:'طبيعي', fill:62, hint:'داخل المدى.' },
     { id:'ec', ic:'⚡', lab:'الأملاح EC', val:'٢.٤', unit:'mS/cm',
-      range:'الطبيعي ١.٢ – ٢.٠', st:'bad', stTxt:'خطر', fill:96, hint:'أعلى من الحد الأعلى.' },
+      range:'الطبيعي من ١.٢ إلى ٢.٠', st:'bad', stTxt:'خطر', fill:96, hint:'أعلى من الحد الأعلى.' },
     { id:'ph', ic:'🧪', lab:'الأس الهيدروجيني', val:'٦.١', unit:'pH',
-      range:'الطبيعي ٥.٨ – ٦.٥', st:'ok', stTxt:'طبيعي', fill:55, hint:'داخل المدى.' },
+      range:'الطبيعي من ٥.٨ إلى ٦.٥', st:'ok', stTxt:'طبيعي', fill:55, hint:'داخل المدى.' },
     { id:'pump', ic:'⚙', lab:'الطلمبة', val:'شغالة', unit:'', sub:'آخر تشغيل ٣:١٠ م',
       range:'المتوقع: تشتغل عند الريّ بس', st:'ok', stTxt:'طبيعي', fill:100, hint:'شغالة دلوقتي.' },
     { id:'light', ic:'💡', lab:'النور', val:'مشتغل', unit:'', sub:'٦.٥ ساعة النهاردة',
@@ -245,7 +245,7 @@ document.getElementById('btnLight').onclick = () => {
     const off = document.getElementById('off').value || '20:00';
     closeModal();
     const c = DEMO.cards.find(x=>x.id==='light');
-    c.range = `الجدول ${on} – ${off}`;
+    c.range = `الجدول من ${on} إلى ${off}`;
     renderCards();
     toast('اتحفظ جدول النور في المعاينة بس.');
   };
@@ -271,10 +271,10 @@ document.getElementById('btnThr').onclick = () => {
     const phl = document.getElementById('phl').value || '5.8';
     const tmp = document.getElementById('tmp').value || '26';
     closeModal();
-    DEMO.cards.find(x=>x.id==='level').range = `الطبيعي ${AR(lvl)} – ٥٥ لتر`;
-    DEMO.cards.find(x=>x.id==='ec').range = `الطبيعي ١.٢ – ${AR(ec)}`;
-    DEMO.cards.find(x=>x.id==='ph').range = `الطبيعي ${AR(phl)} – ٦.٥`;
-    DEMO.cards.find(x=>x.id==='temp').range = `الطبيعي ١٨ – ${AR(tmp)} °م`;
+    DEMO.cards.find(x=>x.id==='level').range = `الطبيعي من ${AR(lvl)} إلى ٥٥ لتر`;
+    DEMO.cards.find(x=>x.id==='ec').range = `الطبيعي من ١.٢ إلى ${AR(ec)}`;
+    DEMO.cards.find(x=>x.id==='ph').range = `الطبيعي من ${AR(phl)} إلى ٦.٥`;
+    DEMO.cards.find(x=>x.id==='temp').range = `الطبيعي من ١٨ إلى ${AR(tmp)} °م`;
     renderCards();
     toast('اتحفظت حدود الإنذار في المعاينة بس.');
   };
