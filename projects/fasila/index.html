@@ -310,6 +310,8 @@ function applyTheme(t){
 }
 document.querySelectorAll('.th').forEach(b=>{ b.onclick=()=>applyTheme(b.dataset.th) });
 applyTheme(document.documentElement.getAttribute('data-theme')||'dark');
+
+renderCards(); renderChart(); renderLog();
 </script>
 </body>
 </html>
