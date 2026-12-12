@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('fasila-theme')||'dark')}catch(e){}</script>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0E1A2B">
 <meta name="robots" content="noindex,nofollow">
 <title>لوحة تحكم فسيلة | مركز القيادة</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -11,7 +12,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f8f9fa;--card:#fff;--line:#dadce0;--text:#202124;--mut:#5f6368;--blue:#1a73e8;--blue-d:#1967d2;--blue-l:#e8f0fe;--green:#188038;--green-l:#e6f4ea;--amber:#e37400;--amber-l:#fef7e0;--red:#d93025;--red-l:#fce8e6}
+:root,[data-theme="light"]{--bg:#f8f9fa;--panel:#fff;--card:#fff;--line:#dadce0;--text:#202124;--mut:#5f6368;--blue:#1a73e8;--blue-d:#1967d2;--blue-l:#e8f0fe;--green:#188038;--green-l:#e6f4ea;--amber:#e37400;--amber-l:#fef7e0;--red:#d93025;--red-l:#fce8e6;--primary:#1a73e8;--primary-ink:#fff;--btn-ink:#1967d2;--track:#e8eaed;--demo-bg:#fef7e0;--demo-line:#f6d08a;--demo-ink:#8a4b00;--ok-line:#b7dfc5;--warn-line:#f6d08a;--bad-line:#f1b9b4;--chart-line:#dadce0;--chart-txt:#5f6368;--chart-a:#1a73e8;--chart-b:#e37400;--toast-bg:#202124;--toast-ink:#fff}
+[data-theme="dark"]{--bg:#0e1a2b;--panel:#16233a;--card:#16233a;--line:#24344f;--text:#f5f7fa;--mut:#8fa6c4;--blue:#4c8dff;--blue-d:#9dc0ff;--blue-l:rgba(76,141,255,.16);--green:#34d399;--green-l:rgba(52,211,153,.16);--amber:#fbbf24;--amber-l:rgba(251,191,36,.16);--red:#f87171;--red-l:rgba(248,113,113,.16);--primary:#34d399;--primary-ink:#08131f;--btn-ink:#e7eef8;--track:rgba(143,166,196,.22);--demo-bg:rgba(251,191,36,.12);--demo-line:rgba(251,191,36,.38);--demo-ink:#fbbf24;--ok-line:rgba(52,211,153,.45);--warn-line:rgba(251,191,36,.45);--bad-line:rgba(248,113,113,.45);--chart-line:#24344f;--chart-txt:#8fa6c4;--chart-a:#4c8dff;--chart-b:#fbbf24;--toast-bg:#f5f7fa;--toast-ink:#0e1a2b}
+[data-theme="colorful"]{--bg:#faf7f2;--panel:#fff;--card:#fff;--line:#e7e0d6;--text:#22303a;--mut:#5b6b76;--blue:#1a73e8;--blue-d:#1967d2;--blue-l:#e3eefb;--green:#188038;--green-l:#dff3e6;--amber:#b06000;--amber-l:#fbf3d6;--red:#c5221f;--red-l:#fbe4e6;--primary:#188038;--primary-ink:#fff;--btn-ink:#1967d2;--track:#efe8dd;--demo-bg:#fbe4e6;--demo-line:#f3c3c6;--demo-ink:#a50e0e;--ok-line:#b7dfc5;--warn-line:#f6d08a;--bad-line:#f1b9b4;--chart-line:#e7e0d6;--chart-txt:#5b6b76;--chart-a:#1a73e8;--chart-b:#b06000;--toast-bg:#22303a;--toast-ink:#fff}
+[data-theme="colorful"] .grid .card:nth-child(6n+1){background:#dff3e6}
+[data-theme="colorful"] .grid .card:nth-child(6n+2){background:#e3eefb}
+[data-theme="colorful"] .grid .card:nth-child(6n+3){background:#fde8da}
+[data-theme="colorful"] .grid .card:nth-child(6n+4){background:#ede7f8}
+[data-theme="colorful"] .grid .card:nth-child(6n+5){background:#fbf3d6}
+[data-theme="colorful"] .grid .card:nth-child(6n+6){background:#fbe4e6}
+.themes{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 2px}
+.themes .tl{font-size:12px;font-weight:700;color:var(--mut)}
+.th{border:1px solid var(--line);background:var(--panel);color:var(--mut);border-radius:99px;padding:6px 12px;font-weight:800;font-size:12px}
+.th.on{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--text);font-family:'Cairo','Noto Sans Arabic','Segoe UI',Tahoma,sans-serif;font-size:16px;line-height:1.6}
 a{color:var(--blue)}
@@ -24,12 +37,12 @@ header.top{display:flex;align-items:center;gap:10px;padding:6px 0 14px}
 .logo path:nth-of-type(2){stroke:#fbbc04}
 .brand b{display:block;font-size:17px;font-weight:700;line-height:1.2}
 .brand small{display:block;color:var(--mut);font-size:12px}
-.back{margin-inline-start:auto;font-size:13px;font-weight:700;color:var(--blue-d);text-decoration:none;border:1px solid var(--line);background:#fff;border-radius:20px;padding:8px 14px}
+.back{margin-inline-start:auto;font-size:13px;font-weight:700;color:var(--blue-d);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:8px 14px}
 h1{font-size:23px;font-weight:900;margin:6px 0 4px}
 .sub{color:var(--mut);font-size:14px}
-.demo{display:flex;gap:8px;align-items:flex-start;background:var(--amber-l);border:1px solid #f6d08a;color:#8a4b00;border-radius:12px;padding:11px 13px;font-size:13px;font-weight:700;margin:12px 0}
+.demo{display:flex;gap:8px;align-items:flex-start;background:var(--demo-bg);border:1px solid var(--demo-line);color:var(--demo-ink);border-radius:12px;padding:11px 13px;font-size:13px;font-weight:700;margin:12px 0}
 .demo span.i{font-size:15px;line-height:1.2}
-.state{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:14px}
+.state{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:14px}
 .state .dot{width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px var(--red-l);flex:0 0 auto}
 .state.ok .dot{background:var(--green);box-shadow:0 0 0 4px var(--green-l)}
 .state b{font-size:16px}
@@ -45,19 +58,19 @@ h1{font-size:23px;font-weight:900;margin:6px 0 4px}
 .card .val{font-size:24px;font-weight:900;line-height:1.15;letter-spacing:-.3px}
 .card .val em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--mut);margin-inline-start:6px}
 .card .rng{font-size:11.5px;color:var(--mut)}
-.card .bar{height:6px;border-radius:99px;background:#e8eaed;overflow:hidden;margin-top:auto}
+.card .bar{height:6px;border-radius:99px;background:var(--track);overflow:hidden;margin-top:auto}
 .card .bar>i{display:block;height:100%;border-radius:99px}
 .card .st{align-self:flex-start;font-size:11px;font-weight:800;border-radius:99px;padding:2px 9px}
-.card.ok{border-color:#b7dfc5}.card.ok .val{color:var(--green)}.card.ok .st{background:var(--green-l);color:var(--green)}.card.ok .bar>i{background:var(--green)}
-.card.warn{border-color:#f6d08a}.card.warn .val{color:var(--amber)}.card.warn .st{background:var(--amber-l);color:var(--amber)}.card.warn .bar>i{background:var(--amber)}
-.card.bad{border-color:#f1b9b4}.card.bad .val{color:var(--red)}.card.bad .st{background:var(--red-l);color:var(--red)}.card.bad .bar>i{background:var(--red)}
+.card.ok{border-color:var(--ok-line)}.card.ok .val{color:var(--green)}.card.ok .st{background:var(--green-l);color:var(--green)}.card.ok .bar>i{background:var(--green)}
+.card.warn{border-color:var(--warn-line)}.card.warn .val{color:var(--amber)}.card.warn .st{background:var(--amber-l);color:var(--amber)}.card.warn .bar>i{background:var(--amber)}
+.card.bad{border-color:var(--bad-line)}.card.bad .val{color:var(--red)}.card.bad .st{background:var(--red-l);color:var(--red)}.card.bad .bar>i{background:var(--red)}
 .actions{display:grid;grid-template-columns:1fr;gap:10px;margin:16px 0 6px}
-.btn{border:1px solid var(--line);background:#fff;color:var(--blue-d);border-radius:14px;padding:13px 16px;font-weight:800;font-size:15px;display:flex;align-items:center;gap:9px;justify-content:center;min-height:50px;width:100%}
-.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--btn-ink);border-radius:14px;padding:13px 16px;font-weight:800;font-size:15px;display:flex;align-items:center;gap:9px;justify-content:center;min-height:50px;width:100%}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
 .btn small{font-weight:600;color:inherit;opacity:.75;font-size:11.5px}
 .sec{margin:22px 0 10px;font-size:17px;font-weight:900;display:flex;align-items:center;gap:8px}
 .sec span{font-size:11.5px;font-weight:700;background:var(--blue-l);color:var(--blue-d);border-radius:99px;padding:2px 9px}
-.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
 .chart{width:100%;height:auto;display:block}
 .legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--mut);font-size:12px;margin-top:8px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px}
@@ -68,14 +81,14 @@ h1{font-size:23px;font-weight:900;margin:6px 0 4px}
 footer{margin-top:22px;border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:12px}
 .modal[hidden]{display:none}
 .modal{position:fixed;inset:0;background:rgba(32,33,36,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:0}
-.modal .box{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px 20px}
+.modal .box{background:var(--panel);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px 20px}
 .modal h3{font-size:17px;font-weight:900;margin-bottom:6px}
 .modal p{color:var(--mut);font-size:13.5px;margin-bottom:12px}
 .modal label{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin:10px 0 5px}
-.modal input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-family:inherit;font-size:16px;background:#fff}
+.modal input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-family:inherit;font-size:16px;background:var(--panel);color:var(--text)}
 .modal .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .modal .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-.toast{position:fixed;inset-inline:12px;bottom:16px;background:#202124;color:#fff;border-radius:12px;padding:12px 14px;font-size:13.5px;font-weight:700;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast{position:fixed;inset-inline:12px;bottom:16px;background:var(--toast-bg);color:var(--toast-ink);border-radius:12px;padding:12px 14px;font-size:13.5px;font-weight:700;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .toast[hidden]{display:none}
 @media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}.actions{grid-template-columns:repeat(3,1fr)}.wrap{padding:22px 22px 50px}h1{font-size:27px}}
 @media(min-width:900px){.wrap{padding:28px 32px 60px}.card{min-height:126px}.modal{align-items:center;border-radius:0}.modal .box{border-radius:18px}}
@@ -96,6 +109,13 @@ footer{margin-top:22px;border-top:1px solid var(--line);padding-top:12px;color:v
 
   <h1>لوحة تحكم فسيلة</h1>
   <p class="sub">قراءات الوحدة والتحكم السريع من الموبايل.</p>
+
+  <div class="themes" role="group" aria-label="نسخة التصميم">
+    <span class="tl">نسخة التصميم:</span>
+    <button class="th" data-th="dark" type="button">داكنة (الافتراضية)</button>
+    <button class="th" data-th="light" type="button">فاتحة</button>
+    <button class="th" data-th="colorful" type="button">ملوّنة</button>
+  </div>
 
   <div class="demo"><span class="i">⚠</span><span>بيانات تجريبية — معاينة. مفيش اتصال بأي هاردوير، وكل الأرقام تحت ثابتة في الكود.</span></div>
 
@@ -120,8 +140,8 @@ footer{margin-top:22px;border-top:1px solid var(--line);padding-top:12px;color:v
   <div class="panel">
     <svg class="chart" id="chart" viewBox="0 0 340 130" role="img" aria-label="رسم تجريبي لعدد الريات كل ٤ ساعات في آخر ٢٤ ساعة"></svg>
     <div class="legend">
-      <span><i style="background:#1a73e8"></i>ريات (عدد)</span>
-      <span><i style="background:#e37400"></i>دقايق الرية</span>
+      <span><i style="background:var(--chart-a)"></i>ريات (عدد)</span>
+      <span><i style="background:var(--chart-b)"></i>دقايق الرية</span>
     </div>
     <ul class="log" id="log"></ul>
   </div>
@@ -183,20 +203,21 @@ function cardHTML(c){
 function renderCards(){ document.getElementById('cards').innerHTML = DEMO.cards.map(cardHTML).join(''); }
 
 function renderChart(){
+  const CS=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const svg = document.getElementById('chart');
   const W=340,H=130, pad=22, bw=18, gap=(W-pad*2-6*bw)/5;
   const maxM = Math.max(...DEMO.minutes24) || 1;
-  let g = `<line x1="${pad-6}" y1="${H-24}" x2="${W-pad+6}" y2="${H-24}" stroke="#dadce0" stroke-width="1"/>`;
+  let g = `<line x1="${pad-6}" y1="${H-24}" x2="${W-pad+6}" y2="${H-24}" stroke="${CS('--chart-line')}" stroke-width="1"/>`;
   for(let i=0;i<6;i++){
     const x = pad + i*(bw+gap);
     const h = Math.round((DEMO.irrig24[i]/Math.max(...DEMO.irrig24)) * (H-58));
     const h2 = Math.round((DEMO.minutes24[i]/maxM) * (H-58));
     const y = H-24-h;
-    g += `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(h,2)}" rx="4" fill="#1a73e8" opacity=".9"/>`;
-    g += `<rect x="${x+bw+2}" y="${H-24-h2}" width="${Math.max(bw-6,6)}" height="${Math.max(h2,2)}" rx="3" fill="#e37400" opacity=".85"/>`;
-    g += `<text x="${x+bw/2}" y="${H-9}" font-size="9" fill="#5f6368" text-anchor="middle" font-family="Cairo,sans-serif">${AR(i*4)}س</text>`;
+    g += `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(h,2)}" rx="4" fill="${CS('--chart-a')}" opacity=".9"/>`;
+    g += `<rect x="${x+bw+2}" y="${H-24-h2}" width="${Math.max(bw-6,6)}" height="${Math.max(h2,2)}" rx="3" fill="${CS('--chart-b')}" opacity=".85"/>`;
+    g += `<text x="${x+bw/2}" y="${H-9}" font-size="9" fill="${CS('--chart-txt')}" text-anchor="middle" font-family="Cairo,sans-serif">${AR(i*4)}س</text>`;
   }
-  g += `<text x="${pad-6}" y="12" font-size="9.5" fill="#5f6368" font-family="Cairo,sans-serif">دقايق وعدد الريات لكل ٤ ساعات</text>`;
+  g += `<text x="${pad-6}" y="12" font-size="9.5" fill="${CS('--chart-txt')}" font-family="Cairo,sans-serif">دقايق وعدد الريات لكل ٤ ساعات</text>`;
   svg.innerHTML = g;
 }
 
@@ -280,7 +301,15 @@ document.getElementById('btnThr').onclick = () => {
   };
 };
 
-renderCards(); renderChart(); renderLog();
+/* نسخة التصميم: الداكنة هي الافتراضية، والفاتحة والملوّنة اختيار بيتحفظ في المتصفح */
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  try{localStorage.setItem('fasila-theme',t)}catch(e){}
+  document.querySelectorAll('.th').forEach(b=>b.classList.toggle('on',b.dataset.th===t));
+  renderChart();
+}
+document.querySelectorAll('.th').forEach(b=>{ b.onclick=()=>applyTheme(b.dataset.th) });
+applyTheme(document.documentElement.getAttribute('data-theme')||'dark');
 </script>
 </body>
 </html>
