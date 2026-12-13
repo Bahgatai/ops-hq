@@ -91,13 +91,14 @@ async function showDetails(it){const d=(it.payload||{}).details||{};const m=$('#
 function cta(i,def){if(!i.link)return'';const l=(i.payload&&i.payload.cta)||def;return `<div class="btns"><a class="btn cta" href="${E(i.link)}" target="_blank" rel="noopener">${E(l)} ↗</a></div>`}
 function itemCard(i,extra){return `<div class="card item"><div class="row"><h4>${E(i.title)}</h4>${badge(i.status)}</div>${i.body?`<p>${E(i.body)}</p>`:''}${extra||''}${det(i)}${cta(i,'افتح اللينك')}</div>`}
 function cmdFor(ref,kinds){return state.cmds.find(c=>c.ref===ref&&kinds.includes(c.kind))}
+function outBadge(c){const r=c.reply||'';const M=[['تم:','اتنفذ','b-done'],['شغل عندنا:','شغل عندنا','b-done'],['محتاج كلمتك:','محتاج كلمتك','b-wait'],['مستني سعرك:','مستني سعرك','b-wait'],['مستحيل دلوقتي:','مستحيل دلوقتي','b-block']];for(const p of M)if(r.indexOf(p[0])===0)return '<span class="badge '+p[2]+'">'+p[1]+'</span>';return badge(c.status)}
 function decisionCard(d){
  const c=cmdFor(d.key,['approval','reject']);
  const p=d.payload||{};
  let acts='';
  if(d.status==='open'&&!c) acts=`<div class="btns">${(p.options&&p.options.length)?p.options.map(o=>`<button class="btn ok" data-a="choose" data-k="${E(d.key)}" data-v="${E(o)}">${E(o)}</button>`).join(''):`<button class="btn ok" data-a="approve" data-k="${E(d.key)}">موافق</button>`}<button class="btn no" data-a="reject" data-k="${E(d.key)}">رفض</button></div>`;
- else if(c) acts=`<div class="note">${c.kind==='approval'?'وافقت':'رفضت'}${c.body?' ('+E(c.body)+')':''} · ${fmtTime(c.created_at)} · ${badge(c.status)}${c.reply?'<br>رد الفريق: '+E(c.reply):''}</div>`;
- return `<div class="card item"><div class="row"><h4>${E(d.title)}</h4>${badge(c&&d.status==='open'?'sent':d.status)}</div>${d.body?`<p>${E(d.body)}</p>`:''}${p.amount?`<div class="kv"><span>المبلغ</span><b>${money(p.amount)}${est(p)}</b></div>`:''}${p.what?`<div class="kv"><span>نوع القرار</span><b>${E(p.what)}</b></div>`:''}${det(d)}${cta(d,'افتح اللينك')}${acts}</div>`}
+ else if(c) acts=`<div class="note">${c.kind==='approval'?'وافقت':'رفضت'}${c.body?' ('+E(c.body)+')':''} · ${fmtTime(c.created_at)} · ${c.reply?'<br>'+E(c.reply):''}</div>`;
+ return `<div class="card item"><div class="row"><h4>${E(d.title)}</h4>${c?outBadge(c):badge(d.status)}</div>${d.body?`<p>${E(d.body)}</p>`:''}${p.amount?`<div class="kv"><span>المبلغ</span><b>${money(p.amount)}${est(p)}</b></div>`:''}${p.what?`<div class="kv"><span>نوع القرار</span><b>${E(p.what)}</b></div>`:''}${det(d)}${cta(d,'افتح اللينك')}${acts}</div>`}
 function inputCard(i){
  const c=cmdFor(i.key,['message']);const f=(i.payload&&i.payload.fields)||[];
  let acts='';
