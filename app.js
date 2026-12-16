@@ -336,8 +336,11 @@ const VIEWS={
  approvals(){
   const all=byKind('decision');
   const open=all.filter(d=>d.status==='open'&&!cmdFor(d.key,['approval','reject']));
-  const rest=all.filter(d=>!open.includes(d));
+  const pend=d=>{const c=cmdFor(d.key,['approval','reject']);const r=c?(c.reply||''):'';return /^(محتاج كلمتك|مستني سعرك)/.test(r)};
+  const wait=all.filter(d=>!open.includes(d)&&pend(d));
+  const rest=all.filter(d=>!open.includes(d)&&!wait.includes(d));
   return `<div class="note" style="margin:0 0 14px">كل فلوس أو نشر لازم يعدي من هنا بزرار موافق. الموافقة هنا على القرار نفسه، وأي دفع أو إعلان لايف بيتأكد معاك في الشات قبل التنفيذ.</div>
+  <div class="sec">مستني كلمتك <span class="c">${NCP(wait.length,'بند','بندين','بنود','بند')}</span></div><div class="note">دول بهجت داس عليهم «موافق»، بس التنفيذ نفسه مستني كلمة منه: رقم، تأكيد، أو قرار إرسال. مفيش حاجة منهم اتنفذت.</div><div class="grid g2">${wait.map(decisionCard).join('')||'<div class="empty">مفيش حاجة مستنية كلمتك</div>'}</div>
   <div class="sec">مستنية قرارك <span class="c">${NCP(open.length,'قرار','قرارين','قرارات','قرار')}</span></div><div class="grid g2">${open.map(decisionCard).join('')||'<div class="empty">مفيش حاجة مستنية</div>'}</div>
   <div class="sec">محتاجين منك بيانات <span class="c">${NCP(byKind('input').filter(x=>x.status==='open'&&!cmdFor(x.key,['message'])).length,'بند','بندين','بنود','بند')}</span></div><div class="grid g2">${byKind('input').map(inputCard).join('')||'<div class="empty">مفيش</div>'}</div>
   <div class="sec">اتقرر قبل كده</div><div class="grid g2">${rest.map(decisionCard).join('')||'<div class="empty">لسه مفيش</div>'}</div>`},
