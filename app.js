@@ -203,12 +203,14 @@ const VIEWS={
  decisions(){const D=(state.meta['decisions-log']||{}).value||{days:[]};const days=(D.days||[]).slice().sort((a,b)=>String(b.day).localeCompare(String(a.day)));
   const WD=['الأحد','الاثنين','التلات','الأربع','الخميس','الجمعة','السبت'];
   const dname=d=>{try{return WD[new Date(d+'T12:00:00').getDay()]+' '+d}catch(e){return d}};
-  const ST={done:['منفّذ','b-done'],wait:['مستني بهجت','b-wait'],blocked:['متعطل','b-block'],proposed:['مقترح','b-pause'],cancel:['لاغٍ','b-pause'],part:['جزئي','b-wait']};
+  const ST={done:['منفّذ','b-done'],wait:['مستني بهجت','b-wait'],blocked:['متعطل','b-block'],proposed:['مقترح','b-pause'],cancel:['لاغٍ','b-pause'],part:['جزئي','b-wait']};const S3=s=>(s==='done'?['منفذ','b-done']:((!s||s==='proposed'||s==='cancel')?['مقترح','b-wait']:['جاري','b-run']));
   let h=`<div class="note">قرارات الاجتماعات مجمّعة باليوم (الأحدث الأول): القرار، المالك، الموعد، الحالة. بتتحدّث بعد كل جلسة من تقرير وكيل الاجتماعات. القرارات اللي "مستني بهجت" بتتاخد عندك أنت بس، والدفع والنشر بيتأكدوا معاك في الشات.${D.updated?' <small>آخر تحديث: '+E(D.updated)+'</small>':''}</div>`;
   if(!days.length)return h+`<div class="note">لسه مفيش قرارات متسجلة.</div>`;
   h+=days.map(d=>{const it=d.items||[];
-   const body=it.length?it.map(x=>{const st=ST[x.status]||[x.status||'—','b-pause'];
-    return `<div class="card item"><p><b>${E(x.text)}</b></p><p><small>المالك: ${E(x.owner||'—')} · الموعد: ${E(x.due||'—')}${x.sess?' · '+E(x.sess):''}</small> <span class="badge ${st[1]}">${E(st[0])}</span>${x.stl?' <small>'+E(x.stl)+'</small>':''}</p></div>`}).join(''):`<div class="note">${E(d.note||'القائمة لسه مستنية من وكيل الاجتماعات.')}</div>`;
+   const body=it.length?it.map((x,ix)=>{const st=S3(x.status);const did=x.id||(d.day+'-'+ix);
+    const done=x.status==='done';
+    const cta=done?'':`<div class="btns">${x.href?`<a class="btn" target="_blank" rel="noopener" href="${E(x.href)}">افتح اللينك</a>`:''}<button class="btn ok" onclick="window.DEC('${E(did)}')">نفّذ</button></div>`;
+    return `<div class="card item"><p><b>${E(x.text)}</b></p><p><small>المسؤول: ${E(x.owner||'مش محدد')} · الموعد: ${E(x.due||'—')}${x.sess?' · '+E(x.sess):''}</small> <span class="badge ${st[1]}">${E(st[0])}</span>${x.stl?' <small>'+E(x.stl)+'</small>':''}</p>${cta}</div>`}).join(''):`<div class="note">${E(d.note||'القائمة لسه مستنية من وكيل الاجتماعات.')}</div>`;
    return `<div class="sec" style="margin-top:14px">📅 ${E(dname(d.day))}</div>`+body}).join('');
   return h},
  minutesList(){const ks=Object.keys(state.meta).filter(k=>k.startsWith('meeting:'));
@@ -478,6 +480,14 @@ function bindEsc(){
 }
 VIEWS._team0=VIEWS.team;VIEWS.team=function(){const h=VIEWS._team0();if(sub())return h;const C=(state.meta.council||{}).value;if(!C||!(C.advisors||[]).length)return h;
  return h+`<div class="sec">المجلس الاستشاري <span class="c">${NCP(C.advisors.length,'مستشار','مستشارين','مستشارين','مستشار')}</span></div><div class="note">${E(C.appointed||'')} · منفصل عن الوكلاء الحداشر. ${E(C.label||'')} · كل دور هنا استشاري مش وكيل تنفيذي؛ الوكيل التنفيذي للقانون هو المستشار القانوني.</div><div class="grid g2">`+C.advisors.map(x=>`<div class="card"><div class="row"><h4>مستشار ${E(x.role)}</h4><span class="est">AI</span></div><p>${E(x.scope||'')}</p><div class="note">آخر رأي (${E(C.date||'')}): ${E(x.opinion)}</div></div>`).join('')+'</div>'};
+window.DEC=async id=>{
+ const D=(state.meta['decisions-log']||{}).value||{days:[]};let found=null;
+ (D.days||[]).forEach(d=>(d.items||[]).forEach((x,ix)=>{if((x.id||(d.day+'-'+ix))===id)found=x}));
+ if(!found){toast('مش لاقي القرار ده');return}
+ const x=found;
+ const r=await confirmBox('تنفيذ القرار','هنبعت للفريق ينفذ: '+x.text+' | المسؤول: '+(x.owner||'يتحدد')+'. أي دفع أو نشر أو إرسال باسمك بيتأكد معاك الأول.','ابعت التنفيذ',true);
+ if(!r.ok)return;
+ await send('command','decision:'+id,'نفّذ القرار: '+x.text+' | المسؤول: '+(x.owner||'يتحدد')+' | الموعد: '+(x.due||'—')+(r.note?' | '+r.note:''),'قرار')};
 window.MEETNOW=()=>send('message','meeting-now',new Date().toLocaleDateString('sv',{timeZone:'Africa/Cairo'}),'اجتماع دلوقتي');
 window.PLAN=()=>send('message','plan-approve',new Date().toLocaleDateString('sv',{timeZone:'Africa/Cairo'}),'خطة اليوم');
 let MOT={n:0,t:null};
@@ -639,44 +649,6 @@ async function n8nLoad(){
  }}
 window.N8NLOAD=n8nLoad;
 
-// ===== v56: كل كارت في الموافقات له إجراء ظاهر =====
-function _cs(c){const r=(c.reply||'').trim(),st=c.status||'';
- if(/^(تم:|شغل عندنا:)/.test(r)||st==='done')return ['تم','b-done'];
- if(/^(محتاج كلمتك:|مستني سعرك:)/.test(r))return ['محتاج حاجة','b-wait'];
- if(/^(مستحيل دلوقتي:|مرفوض)/.test(r))return ['مرفوض','b-block'];
- return ['جاري','b-wait']}
-function _sh(t,n){t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n)+'…':t}
-function _al(d){const p=d.payload||{};return _sh(p.cta||p.action||p.what||d.title,46)}
-function _last(ref){const l=state.cmds.filter(c=>c.ref===ref);if(!l.length)return null;return l.slice().sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')))[0]}
-function _res(c){const s=_cs(c);return '<div class="kv"><span>نتيجة الضغطة</span><b style="text-align:start"><span class="badge '+s[1]+'">'+s[0]+'</span> '+(c.reply?E(c.reply):'مستنية الفريق')+' <span class="note">· '+fmtTime(c.created_at)+'</span></b></div>'}
-function _ask(k){return '<div class="btns"><button class="btn" data-a="ask" data-k="'+E(k)+'">❓ اسأل عن البند</button></div>'}
-decisionCard=function(d){
- const c=cmdFor(d.key,['approval','reject']);const p=d.payload||{};const m=_last(d.key);
- const an=m&&c&&String(m.created_at||'')>=String(c.created_at||'')&&m.kind!=='approval'&&m.kind!=='reject';
- let acts='';
- if(d.status==='open'&&!c) acts='<div class="btns">'+((p.options&&p.options.length)?p.options.map(o=>'<button class="btn ok" data-a="choose" data-k="'+E(d.key)+'" data-v="'+E(o)+'">✅ اختار: '+E(_sh(o,30))+'</button>').join(''):'<button class="btn ok" data-a="approve" data-k="'+E(d.key)+'">✅ وافق: '+E(_al(d))+'</button>')+'<button class="btn no" data-a="reject" data-k="'+E(d.key)+'">✕ ارفض البند</button></div>';
- else if(c){const st=_cs(an?m:c)[0];
-  if(st==='محتاج حاجة'&&!an){const pr=/^مستني سعرك:/.test(c.reply||'');
-   acts='<label>'+(pr?'السعر اللي توافق عليه':'كلمتك في البند')+'</label><input data-ans="'+E(d.key)+'" placeholder="'+(pr?'اكتب الرقم بالجنيه':'اكتب قرارك أو التأكيد')+'" autocomplete="off"><div class="btns"><button class="btn gold" data-a="answer" data-k="'+E(d.key)+'">'+(pr?'سجّل السعر':'ابعت كلمتك')+'</button><button class="btn no" data-a="reject" data-k="'+E(d.key)+'">✕ اقفل البند</button></div>'}
-  acts+=_res(an?m:c); if(!d.link)acts+=_ask(d.key)}
- else acts='<div class="note">البند مقفول، مفيش إجراء مطلوب منك.</div>'+(d.link?'':_ask(d.key));
- return '<div class="card item"><div class="row"><h4>'+E(d.title)+'</h4>'+(an?outBadge(m):(c?outBadge(c):badge(d.status)))+'</div>'+(d.body?'<p>'+E(d.body)+'</p>':'')+(p.amount?'<div class="kv"><span>المبلغ</span><b>'+money(p.amount)+est(p)+'</b></div>':'')+(p.what?'<div class="kv"><span>نوع القرار</span><b>'+E(p.what)+'</b></div>':'')+det(d)+cta(d,'افتح المكان')+acts+'</div>'};
-inputCard=function(i){
- const c=cmdFor(i.key,['message']);const f=(i.payload&&i.payload.fields)||[];let acts='';
- if(i.status==='open'&&!c) acts=f.map((x,n)=>'<label>'+E(x.label)+'</label><input data-f="'+n+'" data-key="'+E(i.key)+'" '+(x.inputmode?'inputmode="'+E(x.inputmode)+'"':'')+' autocomplete="off">').join('')+'<div class="btns"><button class="btn gold" data-a="submit" data-k="'+E(i.key)+'">ابعت '+E(_sh(f.length?f[0].label:'البيانات',30))+'</button></div>';
- else if(c) acts=_res(c)+(i.link?'':_ask(i.key));
- return itemCard(i,acts).replace(/(<span class="badge b-open">)[^<]*/,'$1مستني بياناتك')};
-const _ap0=VIEWS.approvals;
-VIEWS.approvals=function(){return _ap0().replace('كل فلوس أو نشر لازم يعدي من هنا بزرار موافق','كل بند هنا فيه إجراء ظاهر: زرار مكتوب عليه بيعمل إيه، أو خانة تكتب فيها اللي ناقص، أو لينك يفتح المكان الصح').replace('دول بهجت داس عليهم «موافق»، بس التنفيذ نفسه مستني كلمة منه','دول داس عليهم «موافق»، والتنفيذ مستني كلمة منك')};
-document.addEventListener('click',async e=>{
- const b=e.target.closest('[data-a="answer"],[data-a="ask"]');if(!b)return;
- const a=b.dataset.a,k=b.dataset.k,it=state.items.find(i=>i.key===k)||{};
- if(a==='answer'){const el=document.querySelector('[data-ans="'+k+'"]');const v=((el&&el.value)||'').trim();
-  if(!v){toast('اكتب الحاجة الأول');return}
-  const r=await confirmBox('تأكيد الإرسال','هيتسجل على البند: '+(it.title||k)+'\n\n'+v,'ابعت',false);if(r.ok)await send('message',k,v)}
- else{const r=await confirmBox('استفسار','هنبعت للفريق استفسار عن: '+(it.title||k),'ابعت',false);if(r.ok)await send('message',k,'استفسار عن البند')}});
-try{render()}catch(e){}
-// ===== نهاية v56 =====
 })();
 
 
