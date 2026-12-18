@@ -203,13 +203,13 @@ const VIEWS={
  decisions(){const D=(state.meta['decisions-log']||{}).value||{days:[]};const days=(D.days||[]).slice().sort((a,b)=>String(b.day).localeCompare(String(a.day)));
   const WD=['الأحد','الاثنين','التلات','الأربع','الخميس','الجمعة','السبت'];
   const dname=d=>{try{return WD[new Date(d+'T12:00:00').getDay()]+' '+d}catch(e){return d}};
-  const ST={done:['منفّذ','b-done'],wait:['مستني بهجت','b-wait'],blocked:['متعطل','b-block'],proposed:['مقترح','b-pause'],cancel:['لاغٍ','b-pause'],part:['جزئي','b-wait']};const S3=s=>(s==='done'?['منفذ','b-done']:((!s||s==='proposed'||s==='cancel')?['مقترح','b-wait']:['جاري','b-run']));
-  let h=`<div class="note">قرارات الاجتماعات مجمّعة باليوم (الأحدث الأول): القرار، المالك، الموعد، الحالة. بتتحدّث بعد كل جلسة من تقرير وكيل الاجتماعات. القرارات اللي "مستني بهجت" بتتاخد عندك أنت بس، والدفع والنشر بيتأكدوا معاك في الشات.${D.updated?' <small>آخر تحديث: '+E(D.updated)+'</small>':''}</div>`;
+  const ST={done:['منفّذ','b-done'],wait:['مستني بهجت','b-wait'],blocked:['متعطل','b-block'],proposed:['مقترح','b-pause'],cancel:['لاغٍ','b-pause'],part:['جزئي','b-wait']};const S3=s=>(s==='done'?['منفذ','b-done']:((!s||s==='proposed'||s==='cancel')?['مقترح','b-wait']:['جاري','b-run']));const cmdOf=id=>state.cmds.filter(c=>c.ref==='decision:'+id).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')))[0];
+  let h=`<div class="note">قرارات الاجتماعات مجمّعة باليوم (الأحدث الأول): القرار، المالك، الموعد، الحالة. بتتحدّث بعد كل جلسة من تقرير وكيل الاجتماعات. الحالة بتتغيّر لوحدها من قراءة الأوامر: «اتبعت» لما تدوس نفّذ، «جاري» لما اللي بيقرا الأوامر ياخدها، «منفذ» لما يخلص — من غير أي كتابة من الصفحة. القرارات اللي "مستني بهجت" بتتاخد عندك أنت بس، والدفع والنشر بيتأكدوا معاك في الشات.${D.updated?' <small>آخر تحديث: '+E(D.updated)+'</small>':''}</div>`;
   if(!days.length)return h+`<div class="note">لسه مفيش قرارات متسجلة.</div>`;
   h+=days.map(d=>{const it=d.items||[];
-   const body=it.length?it.map((x,ix)=>{const st=S3(x.status);const did=x.id||(d.day+'-'+ix);
-    const done=x.status==='done';
-    const cta=done?'':`<div class="btns">${x.href?`<a class="btn" target="_blank" rel="noopener" href="${E(x.href)}">افتح اللينك</a>`:''}<button class="btn ok" onclick="window.DEC('${E(did)}')">نفّذ</button></div>`;
+   const body=it.length?it.map((x,ix)=>{const did=x.id||(d.day+'-'+ix);const cc=cmdOf(did);const eff=(cc&&cc.status==='done')?'done':((cc&&cc.status==='seen')?'run':x.status);const st=S3(eff);
+    const done=eff==='done';
+    const cta=done?'':`<div class="btns">${x.href?`<a class="btn" target="_blank" rel="noopener" href="${E(x.href)}">افتح اللينك</a>`:''}${(cc&&cc.status==='sent')?'<span class="badge b-wait">اتبعت للتنفيذ — مستني الوكيل</span>':`<button class="btn ok" onclick="window.DEC('${E(did)}')">نفّذ</button>`}</div>`;
     return `<div class="card item"><p><b>${E(x.text)}</b></p><p><small>المسؤول: ${E(x.owner||'مش محدد')} · الموعد: ${E(x.due||'—')}${x.sess?' · '+E(x.sess):''}</small> <span class="badge ${st[1]}">${E(st[0])}</span>${x.stl?' <small>'+E(x.stl)+'</small>':''}</p>${cta}</div>`}).join(''):`<div class="note">${E(d.note||'القائمة لسه مستنية من وكيل الاجتماعات.')}</div>`;
    return `<div class="sec" style="margin-top:14px">📅 ${E(dname(d.day))}</div>`+body}).join('');
   return h},
