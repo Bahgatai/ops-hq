@@ -639,6 +639,44 @@ async function n8nLoad(){
  }}
 window.N8NLOAD=n8nLoad;
 
+// ===== v56: كل كارت في الموافقات له إجراء ظاهر =====
+function _cs(c){const r=(c.reply||'').trim(),st=c.status||'';
+ if(/^(تم:|شغل عندنا:)/.test(r)||st==='done')return ['تم','b-done'];
+ if(/^(محتاج كلمتك:|مستني سعرك:)/.test(r))return ['محتاج حاجة','b-wait'];
+ if(/^(مستحيل دلوقتي:|مرفوض)/.test(r))return ['مرفوض','b-block'];
+ return ['جاري','b-wait']}
+function _sh(t,n){t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n)+'…':t}
+function _al(d){const p=d.payload||{};return _sh(p.cta||p.action||p.what||d.title,46)}
+function _last(ref){const l=state.cmds.filter(c=>c.ref===ref);if(!l.length)return null;return l.slice().sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')))[0]}
+function _res(c){const s=_cs(c);return '<div class="kv"><span>نتيجة الضغطة</span><b style="text-align:start"><span class="badge '+s[1]+'">'+s[0]+'</span> '+(c.reply?E(c.reply):'مستنية الفريق')+' <span class="note">· '+fmtTime(c.created_at)+'</span></b></div>'}
+function _ask(k){return '<div class="btns"><button class="btn" data-a="ask" data-k="'+E(k)+'">❓ اسأل عن البند</button></div>'}
+decisionCard=function(d){
+ const c=cmdFor(d.key,['approval','reject']);const p=d.payload||{};const m=_last(d.key);
+ const an=m&&c&&String(m.created_at||'')>=String(c.created_at||'')&&m.kind!=='approval'&&m.kind!=='reject';
+ let acts='';
+ if(d.status==='open'&&!c) acts='<div class="btns">'+((p.options&&p.options.length)?p.options.map(o=>'<button class="btn ok" data-a="choose" data-k="'+E(d.key)+'" data-v="'+E(o)+'">✅ اختار: '+E(_sh(o,30))+'</button>').join(''):'<button class="btn ok" data-a="approve" data-k="'+E(d.key)+'">✅ وافق: '+E(_al(d))+'</button>')+'<button class="btn no" data-a="reject" data-k="'+E(d.key)+'">✕ ارفض البند</button></div>';
+ else if(c){const st=_cs(an?m:c)[0];
+  if(st==='محتاج حاجة'&&!an){const pr=/^مستني سعرك:/.test(c.reply||'');
+   acts='<label>'+(pr?'السعر اللي توافق عليه':'كلمتك في البند')+'</label><input data-ans="'+E(d.key)+'" placeholder="'+(pr?'اكتب الرقم بالجنيه':'اكتب قرارك أو التأكيد')+'" autocomplete="off"><div class="btns"><button class="btn gold" data-a="answer" data-k="'+E(d.key)+'">'+(pr?'سجّل السعر':'ابعت كلمتك')+'</button><button class="btn no" data-a="reject" data-k="'+E(d.key)+'">✕ اقفل البند</button></div>'}
+  acts+=_res(an?m:c); if(!d.link)acts+=_ask(d.key)}
+ else acts='<div class="note">البند مقفول، مفيش إجراء مطلوب منك.</div>'+(d.link?'':_ask(d.key));
+ return '<div class="card item"><div class="row"><h4>'+E(d.title)+'</h4>'+(an?outBadge(m):(c?outBadge(c):badge(d.status)))+'</div>'+(d.body?'<p>'+E(d.body)+'</p>':'')+(p.amount?'<div class="kv"><span>المبلغ</span><b>'+money(p.amount)+est(p)+'</b></div>':'')+(p.what?'<div class="kv"><span>نوع القرار</span><b>'+E(p.what)+'</b></div>':'')+det(d)+cta(d,'افتح المكان')+acts+'</div>'};
+inputCard=function(i){
+ const c=cmdFor(i.key,['message']);const f=(i.payload&&i.payload.fields)||[];let acts='';
+ if(i.status==='open'&&!c) acts=f.map((x,n)=>'<label>'+E(x.label)+'</label><input data-f="'+n+'" data-key="'+E(i.key)+'" '+(x.inputmode?'inputmode="'+E(x.inputmode)+'"':'')+' autocomplete="off">').join('')+'<div class="btns"><button class="btn gold" data-a="submit" data-k="'+E(i.key)+'">ابعت '+E(_sh(f.length?f[0].label:'البيانات',30))+'</button></div>';
+ else if(c) acts=_res(c)+(i.link?'':_ask(i.key));
+ return itemCard(i,acts).replace(/(<span class="badge b-open">)[^<]*/,'$1مستني بياناتك')};
+const _ap0=VIEWS.approvals;
+VIEWS.approvals=function(){return _ap0().replace('كل فلوس أو نشر لازم يعدي من هنا بزرار موافق','كل بند هنا فيه إجراء ظاهر: زرار مكتوب عليه بيعمل إيه، أو خانة تكتب فيها اللي ناقص، أو لينك يفتح المكان الصح').replace('دول بهجت داس عليهم «موافق»، بس التنفيذ نفسه مستني كلمة منه','دول داس عليهم «موافق»، والتنفيذ مستني كلمة منك')};
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-a="answer"],[data-a="ask"]');if(!b)return;
+ const a=b.dataset.a,k=b.dataset.k,it=state.items.find(i=>i.key===k)||{};
+ if(a==='answer'){const el=document.querySelector('[data-ans="'+k+'"]');const v=((el&&el.value)||'').trim();
+  if(!v){toast('اكتب الحاجة الأول');return}
+  const r=await confirmBox('تأكيد الإرسال','هيتسجل على البند: '+(it.title||k)+'\n\n'+v,'ابعت',false);if(r.ok)await send('message',k,v)}
+ else{const r=await confirmBox('استفسار','هنبعت للفريق استفسار عن: '+(it.title||k),'ابعت',false);if(r.ok)await send('message',k,'استفسار عن البند')}});
+try{render()}catch(e){}
+// ===== نهاية v56 =====
 })();
 
 
