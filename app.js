@@ -688,6 +688,55 @@ document.addEventListener('click',async e=>{
  else{const r=await confirmBox('استفسار','هنبعت للفريق استفسار عن: '+(it.title||k),'ابعت',false);if(r.ok)await send('message',k,'استفسار عن البند')}});
 try{render()}catch(e){}
 // ===== نهاية v56 =====
+// ===== v60: صفحة المطابع (مطابع التنفيذ الفوري) =====
+const PRESSES=[
+ {id:'printd',n:'Printd',tel:'01005333662',wa:'01005333662',
+  prods:['كروت','فلاير','استيكر','فولدر','كارت ID','دفتر سلك','بوستر','بانر','رول أب','كنفاس'],
+  kind:'ديجيتال ورق',hours:'سبت–خميس ١٠ص–٨م · الجمعة مقفول',where:'',note:'أوسع كتالوج'},
+ {id:'gds',n:'GDS Xerox',tel:'01061118835',wa:'01061118835',
+  prods:['تشطيب وتجليد','رول أب','فينيل على فوم','كتب','كروت ID'],
+  kind:'تشطيب وتجليد',hours:'المواعيد تتأكد بالتليفون',where:'',note:''},
+ {id:'sketch',n:'سكتش',tel:'01100966954',wa:'01014040166',
+  prods:['ليزر','فوم','كنفاس','بوسترات','هندسي'],
+  kind:'ليزر وفوم',hours:'٨ص–١٢ بالليل · الخميس لـ٨م · الجمعة من ٢م',where:'',note:'واتساب على ٠١٠١٤٠٤٠١٦٦'},
+ {id:'pse',n:'Printshop Express',tel:'01000419194',wa:'01000419194',
+  prods:['كروت','فولدر','بوستر','بانر','رول أب','PVC ID'],
+  kind:'ديجيتال',hours:'',where:'الرحاب + جاردينيا',note:''},
+ {id:'sky',n:'SKY for UV',tel:'01271119293',wa:'01271119293',
+  prods:['مج','تيشيرت','بازل','دروع','كوستر'],
+  kind:'سبليميشن وUV',hours:'٩ص–٥م',where:'البنفسج',note:''}
+];
+const PRESS_MSG=p=>'مساء الخير، أنا أحمد بهجت من ZoomCairo. محتاج أعرف من المنتجات دي إيه اللي تنفذه في أقل من ساعة من وصول الملف، وأقصى كمية في الساعة، وآخر ميعاد بتقبل فيه طلب: '+p.prods.join('، ');
+const pressWa=p=>'https://wa.me/20'+String(p.wa).replace(/^0/,'')+'?text='+encodeURIComponent(PRESS_MSG(p));
+VIEWS.printers=function(){
+ const C=(meta('presses-confirm')||{}).value||{};
+ const conf=id=>{const c=C[id];return c&&c.at?('<span class="badge b-done">'+E(c.at)+'</span>'+(c.note?' <small>'+E(c.note)+'</small>':'')):'<span class="note">لسه — يتسجل بعد مكالمة التليفون</span>'};
+ const rows=PRESSES.map(p=>'<tr>'+
+   '<td><b>'+E(p.n)+'</b><br><small>'+E(p.kind)+(p.where?' · '+E(p.where):'')+'</small></td>'+
+   '<td>'+p.prods.map(x=>'<span class="est" style="margin:2px">'+E(x)+'</span>').join(' ')+'</td>'+
+   '<td><a href="tel:'+E(p.tel)+'" style="direction:ltr;display:inline-block">'+E(p.tel)+'</a>'+(p.wa!==p.tel?'<br><small>واتساب: '+E(p.wa)+'</small>':'')+'</td>'+
+   '<td><a class="btn gold" target="_blank" rel="noopener" href="'+pressWa(p)+'">واتساب جاهز ↗</a></td>'+
+   '<td>'+conf(p.id)+'</td></tr>').join('');
+ return '<div class="hero"><div><h2>المطابع — التنفيذ الفوري</h2><p>مطابع بنتعامل معاها، وكل واحدة بنوع شغل مختلف. زرار الواتساب بيفتح المحادثة برسالة جاهزة فيها المنتجات وسؤال التنفيذ في أقل من ساعة. عمود «آخر تأكيد» بيفضل فاضي لحد ما نتأكد بالتليفون — مفيش مواعيد أو أسعار مكتوبة من غير تأكيد.</p></div></div>'+
+  '<div class="card" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:right"><thead><tr><th>المطبعة</th><th>المنتجات</th><th>التليفون</th><th>واتساب</th><th>آخر تأكيد</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+  '<div class="sec">تفاصيل كل مطبعة</div><div class="grid g2">'+PRESSES.map(p=>'<div class="card item"><div class="row"><h4>'+E(p.n)+'</h4><span class="est">'+E(p.kind)+'</span></div>'+
+   '<div class="kv"><span>المنتجات</span><b style="text-align:start">'+E(p.prods.join(' · '))+'</b></div>'+
+   (p.hours?'<div class="kv"><span>المواعيد</span><b style="text-align:start">'+E(p.hours)+'</b></div>':'<div class="kv"><span>المواعيد</span><b style="text-align:start">تتأكد بالتليفون</b></div>')+
+   (p.where?'<div class="kv"><span>المكان</span><b style="text-align:start">'+E(p.where)+'</b></div>':'')+
+   '<div class="kv"><span>التليفون</span><b style="direction:ltr;text-align:start"><a href="tel:'+E(p.tel)+'">'+E(p.tel)+'</a></b></div>'+
+   (p.wa!==p.tel?'<div class="kv"><span>واتساب</span><b style="direction:ltr;text-align:start"><a href="'+pressWa(p)+'" target="_blank" rel="noopener">'+E(p.wa)+'</a></b></div>':'')+
+   (p.note?'<div class="note">'+E(p.note)+'</div>':'')+
+   '<div class="kv"><span>آخر تأكيد</span><b style="text-align:start">'+conf(p.id)+'</b></div>'+
+   '<div class="btns"><a class="btn gold" target="_blank" rel="noopener" href="'+pressWa(p)+'">ابعته واتساب ↗</a><a class="btn" href="tel:'+E(p.tel)+'">اتصل</a></div></div>').join('')+'</div>'+
+  '<div class="note">الرسالة الجاهزة: «'+E(PRESS_MSG(PRESSES[0]).split(':')[0])+': …» + قايمة منتجات كل مطبعة. المصدر: أرقام ومنتجات اتجمعت في ١٩ ديسمبر ٢٠٢٦، ومحتاجة تأكيد بالتليفون قبل أي وعد لعميل.</div>';
+};
+if(!TABS.some(t=>t[0]==='printers')){
+ const oi=TABS.findIndex(t=>t[0]==='orders');
+ TABS.splice(oi>=0?oi+1:TABS.length,0,['printers','المطابع','🖨']);
+ TITLES.printers='المطابع';
+}
+try{render()}catch(e){}
+// ===== نهاية v60 =====
 })();
 
 
