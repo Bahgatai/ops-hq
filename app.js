@@ -139,7 +139,7 @@ function viz(){
 const mtgSec=m=>{const L={run:'شغال',wait:'مستني',idle:'فاضي'};let h='';
  if(m.council&&(m.council.advisors||[]).length)h+=`<div class="sec">المجلس الاستشاري (ذكاء اصطناعي)</div><div class="note">${E(m.council.label)}</div>`+m.council.advisors.map(x=>`<p><b>${E(x.role)}</b> <small>(AI)</small><br>${E(x.opinion)}<br><small>المقترح: ${E(x.action)}</small></p>`).join('');
  if((m.assignments||[]).length)h+=`<div class="sec">توزيع المهام</div>`+m.assignments.map(x=>`<p><b>${E(x.name)}</b> · <small>${L[x.state]||''}</small><br>${E(x.task)}</p>`).join('');
- if((m.decisions||[]).length)h+=`<div class="sec">قرارات مفتوحة (عندك أنت)</div>`+m.decisions.map(x=>`<p><b>${E(x.name)}</b><br>${E(x.text)}</p>`).join('');
+ if((m.decisions||[]).length)h+=`<div class="sec">قرارات مقترحة مفتوحة عندك (مش منفذة)</div>`+m.decisions.map(x=>`<p><b>${E(x.name)}</b><br>${E(x.text)}</p>`).join('');
  if((m.changes||[]).length)h+=`<div class="sec">اللي اتغير من آخر محضر</div>`+m.changes.map(x=>`<p>${E(x)}</p>`).join('');
  return h};
 const VIEWS={
@@ -237,7 +237,7 @@ const VIEWS={
    const parts=[];
    if(real)parts.push('محضر التقارير الفعلية');
    if(sims.length)parts.push(AR(sims.length)+' '+(sims.length===1?'جلسة محاكاة AI':'جلسات محاكاة AI'));
-   const nd=(real&&real.m.decisions||[]).length;if(nd)parts.push(AR(nd)+' قرارات من بهجت');
+   const nd=(real&&real.m.decisions||[]).length;if(nd)parts.push(nd===1?'قرار مقترح لسه ما اتنفذ':AR(nd)+' قرارات مقترحة لسه ما اتنفذتش');
    const prop=sims.reduce((a,x)=>a+((x.m.proposed||[]).length),0);if(prop)parts.push(AR(prop)+' قرار مقترح لم يُنفذ');
    const ex=sims.reduce((a,x)=>a+((x.m.executed||[]).length),0);if(ex)parts.push(AR(ex)+' بند اتنفذ');
    return parts.join(' · ')||'—'};
