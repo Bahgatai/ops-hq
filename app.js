@@ -675,6 +675,7 @@ inputCard=function(i){
  const c=cmdFor(i.key,['message']);const f=(i.payload&&i.payload.fields)||[];let acts='';
  if(i.status==='open'&&!c) acts=f.map((x,n)=>'<label>'+E(x.label)+'</label><input data-f="'+n+'" data-key="'+E(i.key)+'" '+(x.inputmode?'inputmode="'+E(x.inputmode)+'"':'')+' autocomplete="off">').join('')+'<div class="btns"><button class="btn gold" data-a="submit" data-k="'+E(i.key)+'">ابعت '+E(_sh(f.length?f[0].label:'البيانات',30))+'</button></div>';
  else if(c) acts=_res(c)+(i.link?'':_ask(i.key));
+ else acts=_ask(i.key);
  return itemCard(i,acts).replace(/(<span class="badge b-open">)[^<]*/,'$1مستني بياناتك')};
 const _ap0=VIEWS.approvals;
 VIEWS.approvals=function(){return _ap0().replace('كل فلوس أو نشر لازم يعدي من هنا بزرار موافق','كل بند هنا فيه إجراء ظاهر: زرار مكتوب عليه بيعمل إيه، أو خانة تكتب فيها اللي ناقص، أو لينك يفتح المكان الصح').replace('دول بهجت داس عليهم «موافق»، بس التنفيذ نفسه مستني كلمة منه','دول داس عليهم «موافق»، والتنفيذ مستني كلمة منك')};
