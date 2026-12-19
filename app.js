@@ -954,6 +954,18 @@ try{render()}catch(e){}
 // ===== نهاية v68 =====
 
 
+// ===== v69: عدّاد القايمة الجانبية = نفس تقسيم الصفحة، ومن غير تكرار =====
+apprCounts=function(){
+ const dec=_u65(byKind('decision')).map(decClass);
+ const inp=_u65(byKind('input')).map(inpClass);
+ const wait=dec.filter(x=>x==='wait').length+inp.filter(x=>x==='wait').length;
+ const open=dec.filter(x=>x==='open').length+inp.filter(x=>x==='open').length;
+ return {wait:wait,open:open,ball:wait+open}};
+pendingCount=function(){return apprCounts().ball};
+try{render()}catch(e){}
+// ===== نهاية v69 =====
+
+
 })();
 
 
