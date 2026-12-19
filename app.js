@@ -886,6 +886,19 @@ try{render()}catch(e){}
 // ===== نهاية v65 =====
 
 
+// ===== v66: تاب الأخطاء =====
+if(!TABS.some(t=>t[0]==='mistakes')){
+ const mi=TABS.findIndex(t=>t[0]==='approvals');
+ TABS.splice(mi>=0?mi+1:TABS.length,0,['mistakes','الأخطاء','⚠']);
+ TITLES.mistakes='الأخطاء';
+}
+VIEWS.mistakes=function(){
+ const D=meta('mistakes')||{items:[]};const L=(D.items||[]).slice().reverse();
+ const row=m=>'<div class="card item"><div class="row"><h4>'+E(m.p||'')+'</h4><span class="badge">'+E(m.status||'')+'</span></div><p>'+E(m.text||'')+'</p><div class="kv"><span>التاريخ</span><b>'+E(m.d||'')+'</b></div>'+(m.penalty?'<div class="kv"><span>الجزاء</span><b>'+E(m.penalty)+'</b></div>':'')+(m.until?'<div class="kv"><span>ساري لحد</span><b>'+E(m.until)+'</b></div>':'')+'<div class="kv"><span>القرار</span><b>'+E(m.by||'')+'</b></div></div>';
+ return '<div class="note">سجل الأخطاء والجزاءات — كل غلطة بتاريخها والجزاء اللي اتقرر وحالته. آخر تحديث: '+E(D.updated||'لسه')+'.</div>'+(L.length?L.map(row).join(''):'<div class="note">مفيش أخطاء مسجلة لحد دلوقتي.</div>');
+};
+try{render()}catch(e){}
+
 })();
 
 
