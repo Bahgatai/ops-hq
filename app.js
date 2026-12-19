@@ -813,6 +813,79 @@ if(!TEAM.some(x=>x.k==='adel')){TEAM.push(ADEL);if(!ALL.some(x=>x.k==='adel'))AL
 TEAM_SVG.adel='<span style="position:relative;display:block;width:100%;height:100%"><svg viewBox="0 0 100 100" style="width:100%;height:100%;border-radius:50%;display:block;box-sizing:border-box;border:2px solid rgba(46,230,200,.45);background:#070b1a"><circle cx="50" cy="50" r="49" fill="#070b1a"/><circle cx="50" cy="50" r="42" fill="none" stroke="#2ee6c8" stroke-opacity=".35" stroke-width="2"/><text x="50" y="60" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="28" fill="#2ee6c8">ZC</text></svg><span style="position:absolute;left:-2px;bottom:-2px;background:#070b1a;border:2px solid #2ee6c8;color:#2ee6c8;font:700 11px/1 Arial,sans-serif;border-radius:8px;padding:2px 6px">AI</span></span>';
 try{render()}catch(e){}
 // ===== نهاية v64 =====
+// ===== v65: العدّاد = الكروت المرسومة فعلاً + مين ضغط الزرار =====
+function _u65(a){const s={},o=[];(a||[]).forEach(x=>{const k=x&&x.key;if(k&&!s[k]){s[k]=1;o.push(x)}});return o}
+function _decO65(){return _u65(byKind('decision')).filter(d=>decClass(d)==='open')}
+function _decW65(){return _u65(byKind('decision')).filter(d=>decClass(d)==='wait')}
+function _decC65(){return _u65(byKind('decision')).filter(d=>decClass(d)==='closed')}
+function _inpO65(){return _u65(byKind('input')).filter(i=>inpClass(i)==='open')}
+function _inpW65(){return _u65(byKind('input')).filter(i=>inpClass(i)==='wait')}
+function _inpC65(){return _u65(byKind('input')).filter(i=>inpClass(i)==='closed')}
+function _cards65(list,fn){return (list||[]).map(fn).filter(s=>s&&String(s).trim())}
+function clickerOf(c){if(!c)return '';if(c.clicked_by)return String(c.clicked_by);const m=/(?:^|·\s*)ضغط:\s*([^·]+)$/.exec(String(c.line||''));return m?m[1].trim():''}
+function clicker(){const em=String((((state.session||{}).user)||{}).email||'').toLowerCase();const ua=navigator.userAgent||'';
+ const dev=/iPhone|iPod/i.test(ua)?'آيفون':/iPad/i.test(ua)?'آيباد':/Android/i.test(ua)?'أندرويد':/Windows/i.test(ua)?'ويندوز':/Macintosh/i.test(ua)?'ماك':/Linux/i.test(ua)?'لينكس':'جهاز';
+ const who=!em?'مش معروف':(em===String(OWNER).toLowerCase()?'بهجت':em);
+ return who+' · '+dev}
+const _res65=_res;
+_res=function(c){const s=_res65(c);const by=clickerOf(c);return s+(by?'<div class="kv"><span>ضغط بواسطة</span><b style="text-align:start">'+E(by)+'</b></div>':'')};
+load=async function(){
+ try{
+  const [a,b,c]=await Promise.all([sb.from('ops_items').select('*'),sb.from('ops_state').select('*'),sb.from('ops_commands').select('*').order('created_at',{ascending:false}).limit(300)]);
+  if(a.error||b.error||c.error)throw (a.error||b.error||c.error);
+  state.items=a.data;state.meta=Object.fromEntries(b.data.map(r=>[r.key,r]));state.cmds=c.data;state.ok=true;state.last=new Date();
+ }catch(e){state.ok=false;console.warn(e)}
+};
+const _send65=send;
+send=async function(kind,ref,body,line){
+ const by=clicker();
+ let r=await sb.from('ops_commands').insert({kind:kind,ref:ref||null,body:body||null,line:line||null,clicked_by:by});
+ let e=r.error;
+ if(e&&/clicked_by/i.test(String(e.message||''))){
+  const l2=(line?line+' · ':'')+'ضغط: '+by;
+  r=await sb.from('ops_commands').insert({kind:kind,ref:ref||null,body:body||null,line:l2});
+  e=r.error;if(!e)toast('صاحب الضغطة اتسجل في خانة السطر — عمود clicked_by لسه مش متضاف.');
+ }
+ if(e){toast('ماوصلش: '+e.message);return false}
+ toast('اتبعت. الفريق هيشوفه خلال دقايق.');await load();render();return true};
+pendingCount=function(){return _decO65().length+_decW65().length+_inpO65().length+_inpW65().length};
+VIEWS.today=function(){
+ const dOpen=_decO65(),dOpenC=_cards65(dOpen,decisionCard);
+ const mine=_u65(byKind('task_him')).filter(t=>t.status==='open'&&!cmdFor(t.key,['task_done','task_help']));
+ const run=_u65(byKind('task_us')).filter(t=>['run','wait'].includes(t.status));
+ const lines=byKind('line');
+ const inpC=_cards65(_inpO65(),inputCard);
+ return VIEWS.blockedHtml()+`<div class="hero"><div><h2>ماكينة المليون</h2><p>هنا كل حاجة قدامك: اللي مستني قرارك، اللي إنت عليك، واللي إحنا شغالين فيه. اتكلم معانا من تبويب أوامر.</p><div class="btns"><a class="btn gold" href="#motivate" onclick="setTimeout(()=>window.MOTGO(),50)">🔥 حفّز الشركة</a></div>${goalBlock()}</div>${LAMP}</div>
+  <div class="grid g4 k"><div class="card kpi"><div class="v">${AR(dOpenC.length)}</div><div class="l">قرارات مستنياك</div></div><div class="card kpi"><div class="v">${AR(mine.length)}</div><div class="l">مهام عليك</div></div><div class="card kpi"><div class="v">${AR(run.length)}</div><div class="l">شغال دلوقتي</div></div><div class="card kpi"><div class="v">${AR(lines.length)}</div><div class="l">خطوط شغل</div></div></div>
+  ${viz()}<div class="sec">مستني موافقتك <span class="c">${NCP(dOpenC.length,'قرار','قرارين','قرارات','قرار')}</span></div>
+  <div class="grid g2">${dOpenC.join('')||'<div class="empty">مفيش قرارات واقفة عليك دلوقتي</div>'}</div>
+  ${inpC.length?`<div class="sec">محتاجين منك بيانات</div><div class="grid g2">${inpC.join('')}</div>`:''}
+  <div class="sec">مطلوب منك <span class="c">${NCP(mine.length,'مهمة','مهمتين','مهام','مهمة')}</span></div>
+  <div class="grid g2">${mine.map(taskHim).join('')||'<div class="empty">مفيش مهام عليك دلوقتي</div>'}</div>
+  <div class="sec">إحنا شغالين دلوقتي <span class="c">${NCP(run.length,'مهمة','مهمتين','مهام','مهمة')}</span></div>
+  <div class="grid g2">${run.map(t=>itemCard(t)).join('')||'<div class="empty">مفيش حاجة شغالة مسجلة</div>'}</div>`};
+VIEWS.approvals=function(){
+ const dW=_decW65(),dO=_decO65(),dC=_decC65(),iW=_inpW65(),iO=_inpO65(),iC=_inpC65();
+ const dWC=_cards65(dW,decisionCard),dOC=_cards65(dO,decisionCard),iOC=_cards65(iW.concat(iO),inputCard);
+ const log=dC.concat(iC).sort((a,b)=>String((lastAny(b.key)||{}).created_at||'').localeCompare(String((lastAny(a.key)||{}).created_at||'')));
+ const logRow=d=>{const c=lastAny(d.key)||{};const r=(c.reply||'');
+  const tag=c.kind==='reject'?'مرفوض':(/^(تم:|شغل عندنا:)/.test(r)?'اتنفذ':(c.kind==='approval'?'اتوافق':'اتقفل'));
+  const by=clickerOf(c);
+  return '<div class="card item"><div class="row"><h4>'+E(d.title)+'</h4><span class="badge '+(tag==='مرفوض'?'b-block':'b-done')+'">'+E(tag)+'</span></div>'+
+   '<div class="kv"><span>تاريخ القرار</span><b style="text-align:start">'+E(fmtTime(c.created_at))+'</b></div>'+
+   (by?'<div class="kv"><span>ضغط بواسطة</span><b style="text-align:start">'+E(by)+'</b></div>':'')+
+   (r?'<div class="note">'+E(r)+'</div>':'')+
+   (d.link?'<div class="btns"><a class="btn" href="'+E(d.link)+'" target="_blank" rel="noopener">افتح المكان</a></div>':'')+'</div>'};
+ return '<div class="note" style="margin:0 0 14px">البادج فوق = عدد البنود اللي الكورة في ملعبه: اللي مستني كلمتك + اللي مستني قرارك + اللي محتاجين منه بيانات. وكل رقم في العنوان ده عدد الكروت اللي تحته بالظبط. الموافقة على القرار مش إذن دفع أو نشر.</div>'+
+  '<div class="sec">مستني كلمتك <span class="c">'+NCP(dWC.length,'بند','بندين','بنود','بند')+'</span></div><div class="note">دول آخر أمر عليهم بيقول إن التنفيذ مستني كلمة منك.</div><div class="grid g2">'+(dWC.join('')||'<div class="empty">مفيش</div>')+'</div>'+
+  '<div class="sec">مستنية قرارك <span class="c">'+NCP(dOC.length,'قرار','قرارين','قرارات','قرار')+'</span></div><div class="grid g2">'+(dOC.join('')||'<div class="empty">مفيش قرار مفتوح</div>')+'</div>'+
+  '<div class="sec">محتاجين منك بيانات <span class="c">'+NCP(iOC.length,'بند','بندين','بنود','بند')+'</span></div><div class="grid g2">'+(iOC.join('')||'<div class="empty">مفيش</div>')+'</div>'+
+  '<div class="sec">السجل — اتقرر قبل كده <span class="c">'+NCP(log.length,'قرار','قرارين','قرارات','قرار')+'</span></div><div class="note">كل قرار اتاخد بيفضل هنا بتاريخه وقراره، ومين ضغط الزرار.</div><div class="grid g2">'+(log.map(logRow).join('')||'<div class="empty">لسه مفيش قرارات مسجلة</div>')+'</div>';
+};
+try{render()}catch(e){}
+// ===== نهاية v65 =====
+
+
 })();
 
 
