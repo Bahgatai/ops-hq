@@ -737,7 +737,44 @@ if(!TABS.some(t=>t[0]==='printers')){
 }
 try{render()}catch(e){}
 // ===== نهاية v60 =====
-})();
+// ===== v61: غرفة العمليات =====
+const ORS={running:['شغال','b-run'],waiting:['مستني','b-wait'],done:['خلص','b-done'],'blocked-on-user':['واقف عليك','b-block']};
+const ORSTREAM={'ops-center':'مركز القيادة','zoomcairo':'ZoomCairo','email':'الإيميلات','jumia':'جوميا','jobs':'الوظايف','competitions':'المسابقات والتمويل','qessa':'قصة الدرس','seo':'السيو','reply-app':'تطبيق الرد','printers':'المطابع'};
+let OPSR_T=null;
+function orAll(){return Object.keys(state.meta).filter(k=>k.indexOf('activity:')===0).map(k=>(state.meta[k]||{}).value||{}).filter(e=>e&&e.ts).sort((a,b)=>String(b.ts).localeCompare(String(a.ts)))}
+function orDay(ts){try{return new Date(ts).toLocaleDateString('sv',{timeZone:'Africa/Cairo'})}catch(e){return ''}}
+function orCard(s,list){
+ const e=list[0],st=ORS[e.status]||[e.status,'b-pause'];
+ return '<div class="card item"><div class="row"><h4>'+E(ORSTREAM[s]||s)+'</h4><span class="badge '+st[1]+'">'+E(st[0])+'</span></div>'+
+  '<p><b>'+E(e.action)+'</b>'+(e.note?'<br>'+E(e.note):'')+'</p>'+
+  '<div class="note">آخر حركة: '+fmtTime(e.ts)+' · '+E(e.agent||'')+(e.link?' · <a href="'+E(e.link)+'">افتح</a>':'')+'</div>'+
+  '<div class="sec" style="margin:8px 0 4px">آخر ٣ أحداث</div><ul class="steps" style="margin:0 18px 0 0">'+list.slice(0,3).map(x=>'<li>'+E(x.action)+' <small>· '+fmtTime(x.ts)+'</small></li>').join('')+'</ul></div>';
+}
+VIEWS.opsroom=function(){
+ const evs=orAll();
+ const today=new Date().toLocaleDateString('sv',{timeZone:'Africa/Cairo'});
+ const tdy=evs.filter(e=>orDay(e.ts)===today);
+ const byS={};evs.forEach(e=>{const s=e.stream||'عام';(byS[s]=byS[s]||[]).push(e)});
+ const streams=Object.keys(byS).sort((a,b)=>String(byS[b][0].ts).localeCompare(String(byS[a][0].ts)));
+ const blocked=streams.filter(s=>byS[s][0].status==='blocked-on-user');
+ if(!OPSR_T)OPSR_T=setInterval(opsroomTick,60000);
+ return '<div class="hero"><div><h2>غرفة العمليات</h2><p>كل شغلة بتحصل في المركز بتتكتب هنا: مين عملها، حالتها إيه، وآخر ٣ حركات. الصفحة بتحدّث نفسها كل ٦٠ ثانية. الحالات: شغال · مستني · خلص · واقف عليك.</p><div class="btns"><span class="est">آخر تحديث '+fmtTime(new Date().toISOString())+'</span></div></div></div>'+
+  '<div class="sec">واقف عليك <span class="c">'+NCP(blocked.length,'بند','بندين','بنود','بند')+'</span></div>'+
+  (blocked.length?'<div class="grid g2">'+blocked.map(s=>{const e=byS[s][0];return '<div class="card item" style="border-color:#b3261e55"><div class="row"><h4>'+E(ORSTREAM[s]||s)+'</h4><span class="badge b-block">واقف عليك</span></div><p><b>'+E(e.action)+'</b>'+(e.note?'<br>'+E(e.note):'')+'</p><div class="note">'+fmtTime(e.ts)+' · '+E(e.agent||'')+(e.link?' · <a href="'+E(e.link)+'">افتح</a>':'')+'</div></div>'}).join('')+'</div>':'<div class="card"><p class="note">مفيش حاجة واقفة عليك دلوقتي — كل الشغل ماشي أو مستني دوره.</p></div>')+
+  '<div class="sec">الشغل الجاري <span class="c">'+NCP(streams.length,'شغلة','شغلتين','شغلات','شغلة')+'</span></div>'+
+  (streams.length?'<div class="grid g2">'+streams.map(s=>orCard(s,byS[s])).join('')+'</div>':'<div class="card"><p class="note">مفيش أحداث متسجلة لسه.</p></div>')+
+  '<div class="sec">تایملاین النهارده <span class="c">'+NCP(tdy.length,'حدث','حدثين','أحداث','حدث')+'</span></div>'+
+  (tdy.length?'<div class="card"><ul class="steps" style="margin:0 18px 0 0">'+tdy.map(e=>{const st=ORS[e.status]||[e.status,'b-pause'];return '<li><b>'+fmtTime(e.ts)+'</b> · '+E(ORSTREAM[e.stream]||e.stream||'عام')+' — '+E(e.action)+' <span class="badge '+st[1]+'">'+E(st[0])+'</span>'+(e.note?' <small>'+E(e.note)+'</small>':'')+'</li>'}).join('')+'</ul></div>':'<div class="card"><p class="note">مفيش أحداث النهارده لسه.</p></div>');
+};
+function opsroomTick(){if(route()!=='opsroom'){if(OPSR_T){clearInterval(OPSR_T);OPSR_T=null}return}
+ load().then(()=>{const y=window.scrollY;render();window.scrollTo(0,y)}).catch(()=>{})}
+if(!TABS.some(t=>t[0]==='opsroom')){
+ const oi=TABS.findIndex(t=>t[0]==='orders');
+ TABS.splice(oi>=0?oi:TABS.length,0,['opsroom','غرفة العمليات','📡']);
+ TITLES.opsroom='غرفة العمليات';
+}
+try{render()}catch(e){}
+// ===== نهاية v61 =====})();
 
 
 
