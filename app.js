@@ -775,6 +775,38 @@ if(!TABS.some(t=>t[0]==='opsroom')){
 }
 try{render()}catch(e){}
 // ===== نهاية v61 =====
+// ===== v63: عدّاد صادق (الكورة في ملعبه) + ترتيب أقسام + سجل =====
+function lastAny(ref){const l=state.cmds.filter(c=>c.ref===ref);if(!l.length)return null;return l.slice().sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')))[0]}
+function needsHim(c){const r=c?(c.reply||''):'';return /^(محتاج كلمتك|مستني سعرك|محتاج مراجعة النص|محتاج تأكيد المبلغ)/.test(r)}
+function decClass(d){const last=lastAny(d.key);if(!last)return 'open';if(needsHim(last))return 'wait';return 'closed'}
+function inpClass(i){const last=lastAny(i.key);if(!last)return 'open';if(needsHim(last))return 'wait';return 'closed'}
+function apprCounts(){
+ const dec=byKind('decision').map(decClass);
+ const inp=byKind('input').map(inpClass);
+ const wait=dec.filter(x=>x==='wait').length+inp.filter(x=>x==='wait').length;
+ const open=dec.filter(x=>x==='open').length+inp.filter(x=>x==='open').length;
+ return {wait,open,ball:wait+open};
+}
+pendingCount=function(){return apprCounts().ball};
+VIEWS.approvals=function(){
+ const decs=byKind('decision'),inps=byKind('input');
+ const dWait=decs.filter(d=>decClass(d)==='wait'),dOpen=decs.filter(d=>decClass(d)==='open'),dClosed=decs.filter(d=>decClass(d)==='closed');
+ const iWait=inps.filter(i=>inpClass(i)==='wait'),iOpen=inps.filter(i=>inpClass(i)==='open'),iClosed=inps.filter(i=>inpClass(i)==='closed');
+ const log=dClosed.concat(iClosed).sort((a,b)=>String((lastAny(b.key)||{}).created_at||'').localeCompare(String((lastAny(a.key)||{}).created_at||'')));
+ const logRow=d=>{const c=lastAny(d.key)||{};const r=(c.reply||'');
+  const tag=c.kind==='reject'?'مرفوض':(/^(تم:|شغل عندنا:)/.test(r)?'اتنفذ':(c.kind==='approval'?'اتوافق':'اتقفل'));
+  return '<div class="card item"><div class="row"><h4>'+E(d.title)+'</h4><span class="badge '+(tag==='مرفوض'?'b-block':'b-done')+'">'+E(tag)+'</span></div>'+
+   '<div class="kv"><span>تاريخ القرار</span><b style="text-align:start">'+E(fmtTime(c.created_at))+'</b></div>'+
+   (r?'<div class="note">'+E(r)+'</div>':'')+
+   (d.link?'<div class="btns"><a class="btn" href="'+E(d.link)+'" target="_blank" rel="noopener">افتح المكان</a></div>':'')+'</div>'};
+ return '<div class="note" style="margin:0 0 14px">البادج فوق = عدد البنود اللي الكورة في ملعبه: اللي مستني كلمتك + اللي مستني قرارك + اللي محتاجين منه بيانات. الموافقة على القرار مش إذن دفع أو نشر.</div>'+
+  '<div class="sec">مستني كلمتك <span class="c">'+NCP(dWait.length,'بند','بندين','بنود','بند')+'</span></div><div class="note">دول آخر أمر عليهم بيقول إن التنفيذ مستني كلمة منك.</div><div class="grid g2">'+(dWait.map(decisionCard).join('')||'<div class="empty">مفيش</div>')+'</div>'+
+  '<div class="sec">مستنية قرارك <span class="c">'+NCP(dOpen.length,'قرار','قرارين','قرارات','قرار')+'</span></div><div class="grid g2">'+(dOpen.map(decisionCard).join('')||'<div class="empty">مفيش قرار مفتوح</div>')+'</div>'+
+  '<div class="sec">محتاجين منك بيانات <span class="c">'+NCP(iOpen.length+iWait.length,'بند','بندين','بنود','بند')+'</span></div><div class="grid g2">'+((iWait.concat(iOpen)).map(inputCard).join('')||'<div class="empty">مفيش</div>')+'</div>'+
+  '<div class="sec">السجل — اتقرر قبل كده <span class="c">'+NCP(log.length,'قرار','قرارين','قرارات','قرار')+'</span></div><div class="note">كل قرار اتاخد بيفضل هنا بتاريخه وقراره، مش بيختفي.</div><div class="grid g2">'+(log.map(logRow).join('')||'<div class="empty">لسه مفيش قرارات مسجلة</div>')+'</div>';
+};
+try{render()}catch(e){}
+// ===== نهاية v63 =====
 })();
 
 
