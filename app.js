@@ -774,7 +774,8 @@ if(!TABS.some(t=>t[0]==='opsroom')){
  TITLES.opsroom='غرفة العمليات';
 }
 try{render()}catch(e){}
-// ===== نهاية v61 =====})();
+// ===== نهاية v61 =====
+})();
 
 
 
