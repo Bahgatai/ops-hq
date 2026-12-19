@@ -899,6 +899,39 @@ VIEWS.mistakes=function(){
 };
 try{render()}catch(e){}
 
+// ===== v67: بادج الكارت من حالته هو، مش من نص الرد =====
+function _stB67(s){s=String(s||'');
+ if(s==='rejected')return '<span class="badge b-rejected">اترفض</span>';
+ if(s==='done')return '<span class="badge b-done">خلص</span>';
+ if(s==='approved')return '<span class="badge b-approved">اتوافق</span>';
+ return ''}
+const _dc67=decisionCard;
+decisionCard=function(d){
+ const out=_dc67(d);const b=_stB67(d&&d.status);
+ if(!b)return out;
+ return out.replace(/(<div class="row"><h4>[\s\S]*?<\/h4>)[\s\S]*?(<\/div>)/,'$1'+b+'$2')};
+VIEWS.approvals=function(){
+ const dW=_decW65(),dO=_decO65(),dC=_decC65(),iW=_inpW65(),iO=_inpO65(),iC=_inpC65();
+ const dWC=_cards65(dW,decisionCard),dOC=_cards65(dO,decisionCard),iOC=_cards65(iW.concat(iO),inputCard);
+ const log=dC.concat(iC).sort((a,b)=>String((lastAny(b.key)||{}).created_at||'').localeCompare(String((lastAny(a.key)||{}).created_at||'')));
+ const logRow=d=>{const c=lastAny(d.key)||{};const r=(c.reply||'');const s=String(d.status||'');
+  const tag=(s==='rejected')?'مرفوض':(s==='done')?'اتنفذ':(s==='approved')?'اتوافق':(c.kind==='reject'?'مرفوض':(/^(تم:|شغل عندنا:)/.test(r)?'اتنفذ':(c.kind==='approval'?'اتوافق':'اتقفل')));
+  const by=clickerOf(c);
+  return '<div class="card item"><div class="row"><h4>'+E(d.title)+'</h4><span class="badge '+(tag==='مرفوض'?'b-block':'b-done')+'">'+E(tag)+'</span></div>'+
+   '<div class="kv"><span>تاريخ القرار</span><b style="text-align:start">'+E(fmtTime(c.created_at))+'</b></div>'+
+   (by?'<div class="kv"><span>ضغط بواسطة</span><b style="text-align:start">'+E(by)+'</b></div>':'')+
+   (r?'<div class="note">'+E(r)+'</div>':'')+
+   (d.link?'<div class="btns"><a class="btn" href="'+E(d.link)+'" target="_blank" rel="noopener">افتح المكان</a></div>':'')+'</div>'};
+ return '<div class="note" style="margin:0 0 14px">البادج فوق = عدد البنود اللي الكورة في ملعبه: اللي مستني كلمتك + اللي مستني قرارك + اللي محتاجين منه بيانات. وكل رقم في العنوان ده عدد الكروت اللي تحته بالظبط. بادج الكارت بياخد حالته من حالة البند نفسه (اترفض / خلص / اتوافق)، والنص اللي مكتوب في خانة الرد مش هو اللي بيحددها. الموافقة على القرار مش إذن دفع أو نشر.</div>'+
+  '<div class="sec">مستني كلمتك <span class="c">'+NCP(dWC.length,'بند','بندين','بنود','بند')+'</span></div><div class="note">دول آخر أمر عليهم بيقول إن التنفيذ مستني كلمة منك.</div><div class="grid g2">'+(dWC.join('')||'<div class="empty">مفيش</div>')+'</div>'+
+  '<div class="sec">مستنية قرارك <span class="c">'+NCP(dOC.length,'قرار','قرارين','قرارات','قرار')+'</span></div><div class="grid g2">'+(dOC.join('')||'<div class="empty">مفيش قرار مفتوح</div>')+'</div>'+
+  '<div class="sec">محتاجين منك بيانات <span class="c">'+NCP(iOC.length,'بند','بندين','بنود','بند')+'</span></div><div class="grid g2">'+(iOC.join('')||'<div class="empty">مفيش</div>')+'</div>'+
+  '<div class="sec">السجل — اتقرر قبل كده <span class="c">'+NCP(log.length,'قرار','قرارين','قرارات','قرار')+'</span></div><div class="note">كل قرار اتاخد بيفضل هنا بتاريخه وقراره، ومين ضغط الزرار.</div><div class="grid g2">'+(log.map(logRow).join('')||'<div class="empty">لسه مفيش قرارات مسجلة</div>')+'</div>';
+};
+try{render()}catch(e){}
+// ===== نهاية v67 =====
+
+
 })();
 
 
