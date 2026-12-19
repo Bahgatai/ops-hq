@@ -932,6 +932,28 @@ try{render()}catch(e){}
 // ===== نهاية v67 =====
 
 
+// ===== v68: الحالة القاطعة من status + التقسيم يتبع نفس الحالة =====
+_stB67=function(s){s=String(s||'');
+ if(s==='rejected')return '<span class="badge b-rejected">اترفض</span>';
+ if(s==='done')return '<span class="badge b-done">خلص</span>';
+ return ''};
+decClass=function(d){
+ const st=String((d&&d.status)||'');const last=lastAny(d&&d.key);
+ if(st==='rejected'||st==='done')return 'closed';
+ if(last&&needsHim(last))return 'wait';
+ if(st==='approved'||st==='closed')return 'closed';
+ if(last)return 'closed';
+ return 'open'};
+inpClass=function(i){
+ const st=String((i&&i.status)||'');const last=lastAny(i&&i.key);
+ if(st==='rejected'||st==='done')return 'closed';
+ if(last&&needsHim(last))return 'wait';
+ if(last)return 'closed';
+ return 'open'};
+try{render()}catch(e){}
+// ===== نهاية v68 =====
+
+
 })();
 
 
