@@ -807,6 +807,12 @@ VIEWS.approvals=function(){
 };
 try{render()}catch(e){}
 // ===== نهاية v63 =====
+// ===== v64: عادل — أدمن موقع ZoomCairo =====
+const ADEL={k:'adel',n:'عادل',r:'أدمن موقع ZoomCairo',d:'موقع ZoomCairo: الصفحات، المحتوى، والتحديثات',c:'#0b7285',agent:'agent-01MA6MY9EYSYRR17FXVZKN2PNA'};
+if(!TEAM.some(x=>x.k==='adel')){TEAM.push(ADEL);if(!ALL.some(x=>x.k==='adel'))ALL.push(ADEL)}
+TEAM_SVG.adel='<span style="position:relative;display:block;width:100%;height:100%"><svg viewBox="0 0 100 100" style="width:100%;height:100%;border-radius:50%;display:block;box-sizing:border-box;border:2px solid rgba(46,230,200,.45);background:#070b1a"><circle cx="50" cy="50" r="49" fill="#070b1a"/><circle cx="50" cy="50" r="42" fill="none" stroke="#2ee6c8" stroke-opacity=".35" stroke-width="2"/><text x="50" y="60" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="28" fill="#2ee6c8">ZC</text></svg><span style="position:absolute;left:-2px;bottom:-2px;background:#070b1a;border:2px solid #2ee6c8;color:#2ee6c8;font:700 11px/1 Arial,sans-serif;border-radius:8px;padding:2px 6px">AI</span></span>';
+try{render()}catch(e){}
+// ===== نهاية v64 =====
 })();
 
 
