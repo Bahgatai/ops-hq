@@ -822,7 +822,7 @@ function _inpO65(){return _u65(byKind('input')).filter(i=>inpClass(i)==='open')}
 function _inpW65(){return _u65(byKind('input')).filter(i=>inpClass(i)==='wait')}
 function _inpC65(){return _u65(byKind('input')).filter(i=>inpClass(i)==='closed')}
 function _cards65(list,fn){return (list||[]).map(fn).filter(s=>s&&String(s).trim())}
-function clickerOf(c){if(!c)return '';if(c.clicked_by)return String(c.clicked_by);const m=/(?:^|·\s*)ضغط:\s*([^·]+)$/.exec(String(c.line||''));return m?m[1].trim():''}
+function clickerOf(c){if(!c)return '';if(c.clicked_by)return String(c.clicked_by);const m=/ضغط:\s*(.+)$/.exec(String(c.line||''));return m?m[1].trim():''}
 function clicker(){const em=String((((state.session||{}).user)||{}).email||'').toLowerCase();const ua=navigator.userAgent||'';
  const dev=/iPhone|iPod/i.test(ua)?'آيفون':/iPad/i.test(ua)?'آيباد':/Android/i.test(ua)?'أندرويد':/Windows/i.test(ua)?'ويندوز':/Macintosh/i.test(ua)?'ماك':/Linux/i.test(ua)?'لينكس':'جهاز';
  const who=!em?'مش معروف':(em===String(OWNER).toLowerCase()?'بهجت':em);
